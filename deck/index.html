@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SONDER — Pitch Deck</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --bg-void:#1c1c3a; --bg-deep:#232347; --bg-surface:#2a2a52; --bg-raised:#343463; --bg-elevated:#41417a;
+  --glass:rgba(255,255,255,0.06); --glass-md:rgba(255,255,255,0.10);
+  --amber:#ffb300; --amber-l:#ffcc55; --teal:#00e5c8; --teal-l:#40f0d8; --rose:#ff5a91; --rose-l:#ff85b3;
+  --violet:#a374ff; --violet-l:#c4a0ff; --sky:#38d8ff; --coral:#ff7a3d; --green:#46e6a0;
+  --tp:#f4f4ff; --ts:rgba(244,244,255,.74); --tm:rgba(244,244,255,.46); --td:rgba(244,244,255,.24);
+  --bd-s:rgba(255,255,255,.09); --bd-l:rgba(255,255,255,.16); --bd-m:rgba(255,255,255,.26);
+  --bd-teal:rgba(0,229,200,.40); --bd-violet:rgba(163,116,255,.45); --bd-amber:rgba(255,179,0,.40);
+  --grad-brand:linear-gradient(120deg,var(--amber) 0%,var(--rose) 52%,var(--violet) 100%);
+  --grad-teal:linear-gradient(120deg,var(--teal) 0%,var(--sky) 100%);
+  --grad-cta:linear-gradient(120deg,var(--violet) 0%,var(--rose) 100%);
+  --serif:'Playfair Display',Georgia,serif; --sans:'Outfit',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans); color:var(--tp); background:#0e0e22;
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+
+/* ── Stage: fixed 1280x720, scaled to viewport ── */
+#stage{
+  position:fixed; left:50%; top:50%; width:1280px; height:720px;
+  transform:translate(-50%,-50%); transform-origin:center center;
+  background:radial-gradient(1200px 700px at 75% -10%, #2a2a52 0%, var(--bg-void) 55%, #15152e 100%);
+  overflow:hidden; box-shadow:0 40px 120px rgba(0,0,0,.6);
+}
+.orbs{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.orb.a{width:520px;height:520px;background:radial-gradient(circle,rgba(255,179,0,.32),transparent 70%);top:-160px;right:-120px}
+.orb.b{width:560px;height:560px;background:radial-gradient(circle,rgba(163,116,255,.30),transparent 70%);bottom:-220px;left:-160px}
+.orb.c{width:420px;height:420px;background:radial-gradient(circle,rgba(0,229,200,.20),transparent 70%);bottom:-120px;right:140px}
+
+/* ── Slides ── */
+.slide{
+  position:absolute; inset:0; z-index:1;
+  padding:62px 76px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .5s ease, transform .5s ease;
+  transform:translateY(10px);
+  display:flex; flex-direction:column;
+}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+
+/* ── Typography ── */
+.kicker{font-size:13px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--teal);display:inline-block;border-radius:2px}
+h1.hero{font-family:var(--serif);font-weight:700;font-size:104px;line-height:.96;letter-spacing:-.02em}
+h2.title{font-family:var(--serif);font-weight:700;font-size:50px;line-height:1.04;letter-spacing:-.01em}
+.lead{font-size:21px;line-height:1.55;color:var(--ts);font-weight:300}
+.g-brand{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.g-teal{background:var(--grad-teal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.muted{color:var(--tm)} .sec{color:var(--ts)}
+.serif{font-family:var(--serif)}
+
+/* ── Reusable bits ── */
+.row{display:flex} .col{display:flex;flex-direction:column}
+.grow{flex:1} .gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}.gap20{gap:20px}.gap24{gap:24px}.gap32{gap:32px}
+.center{align-items:center}.between{justify-content:space-between}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;
+  background:var(--glass);border:1px solid var(--bd-l);color:var(--ts)}
+.chip.teal{background:rgba(0,229,200,.12);border-color:var(--bd-teal);color:var(--teal-l)}
+.chip.amber{background:rgba(255,179,0,.12);border-color:var(--bd-amber);color:var(--amber-l)}
+.chip.violet{background:rgba(163,116,255,.13);border-color:var(--bd-violet);color:var(--violet-l)}
+.card{background:linear-gradient(180deg,var(--glass-md),var(--glass));border:1px solid var(--bd-l);border-radius:20px;padding:24px}
+.card h3{font-size:20px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.card p{font-size:15px;line-height:1.5;color:var(--ts);font-weight:300}
+.icobox{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none;
+  background:var(--glass-md);border:1px solid var(--bd-l)}
+.pill-num{font-family:var(--serif);font-weight:700;line-height:1}
+.divider{height:1px;background:var(--bd-s);margin:18px 0}
+.tag{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tm)}
+.btnish{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;
+  background:var(--grad-cta);color:#fff;box-shadow:0 8px 24px rgba(163,116,255,.35)}
+.dot-led{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+
+/* slide footer brand */
+.sfoot{position:absolute;left:76px;bottom:30px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--td);z-index:2}
+.sfoot b{color:var(--tm)}
+.snum{position:absolute;right:76px;bottom:30px;font-size:12px;letter-spacing:.2em;color:var(--td);z-index:2}
+
+/* ── Controls (hidden in print) ── */
+.ui{position:fixed;z-index:50}
+.nav{left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;
+  background:rgba(20,20,42,.72);backdrop-filter:blur(12px);border:1px solid var(--bd-l);border-radius:999px;padding:8px 14px}
+.nav button{background:transparent;border:none;color:var(--ts);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;transition:.2s}
+.nav button:hover{background:var(--glass-md);color:#fff}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--td);cursor:pointer;transition:.2s}
+.dots i.on{background:var(--teal);width:20px;border-radius:4px}
+.counter{font-size:12px;color:var(--tm);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.topright{top:16px;right:18px;display:flex;gap:8px}
+.topright button{background:rgba(20,20,42,.72);backdrop-filter:blur(12px);border:1px solid var(--bd-l);color:var(--ts);
+  width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:15px;transition:.2s}
+.topright button:hover{color:#fff;border-color:var(--bd-m)}
+.hint{position:fixed;bottom:18px;right:22px;z-index:50;font-size:11px;color:var(--td);letter-spacing:.05em}
+
+/* ── Wireframe primitives ── */
+.phone{filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.wfcap{font-size:13px;color:var(--tm);text-align:center;margin-top:12px;line-height:1.4}
+.wftitle{font-size:15px;font-weight:600;color:var(--tp);text-align:center}
+
+/* ── PRINT / PDF ── */
+@media print{
+  @page{ size:1280px 720px; margin:0; }
+  html,body{background:#1c1c3a !important;height:auto;overflow:visible}
+  .ui,.hint{display:none !important}
+  #stage{position:static !important;transform:none !important;left:auto;top:auto;width:1280px;height:auto;box-shadow:none;overflow:visible}
+  .orbs{position:fixed;inset:0}
+  .slide{position:relative !important;inset:auto;opacity:1 !important;visibility:visible !important;transform:none !important;
+    width:1280px;height:720px;page-break-after:always;break-after:page;display:flex !important;overflow:hidden}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+  <!-- ════════ SLIDE 1 — COVER ════════ -->
+  <section class="slide active" style="justify-content:center">
+    <div class="row between center" style="position:absolute;top:54px;left:76px;right:76px">
+      <span style="font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:.02em">sonder</span>
+      <span class="tag">Product Pitch · 2026</span>
+    </div>
+
+    <div class="row center" style="gap:64px">
+      <div style="max-width:680px">
+        <div class="kicker">A taste graph for the planet</div>
+        <h1 class="hero"><span class="g-brand">sonder</span></h1>
+        <p class="serif" style="font-style:italic;font-size:23px;color:var(--ts);margin:18px 0 8px;line-height:1.4">
+          n. the realization that every stranger is living<br/>a life as vivid &amp; complex as your own.
+        </p>
+        <p style="font-size:26px;font-weight:600;margin-top:22px">
+          Travel that finally <span class="g-teal">knows your taste.</span>
+        </p>
+        <div class="row gap12" style="margin-top:30px">
+          <span class="chip teal">256 destinations</span>
+          <span class="chip amber">170 hand-built itineraries</span>
+          <span class="chip violet">Offline-first</span>
+        </div>
+      </div>
+
+      <!-- Globe motif -->
+      <svg width="360" height="360" viewBox="0 0 360 360" class="phone">
+        <defs>
+          <radialGradient id="gsphere" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#3a3a72"/><stop offset="60%" stop-color="#26264c"/><stop offset="100%" stop-color="#16162e"/>
+          </radialGradient>
+          <radialGradient id="gglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(0,229,200,.35)"/><stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <circle cx="180" cy="180" r="170" fill="url(#gglow)"/>
+        <circle cx="180" cy="180" r="135" fill="url(#gsphere)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+        <g stroke="rgba(255,255,255,.10)" stroke-width="1" fill="none">
+          <ellipse cx="180" cy="180" rx="135" ry="46"/><ellipse cx="180" cy="180" rx="135" ry="92"/>
+          <ellipse cx="180" cy="180" rx="46" ry="135"/><ellipse cx="180" cy="180" rx="92" ry="135"/>
+          <line x1="45" y1="180" x2="315" y2="180"/>
+        </g>
+        <!-- match dots -->
+        <g>
+          <circle cx="150" cy="120" r="6" fill="var(--green)"><animate attributeName="opacity" values="1;.4;1" dur="2.4s" repeatCount="indefinite"/></circle>
+          <circle cx="215" cy="150" r="6" fill="var(--green)"><animate attributeName="opacity" values=".5;1;.5" dur="2.8s" repeatCount="indefinite"/></circle>
+          <circle cx="135" cy="215" r="6" fill="var(--green)"><animate attributeName="opacity" values="1;.5;1" dur="3.1s" repeatCount="indefinite"/></circle>
+          <circle cx="225" cy="225" r="5" fill="var(--amber)"/>
+          <circle cx="180" cy="118" r="4" fill="var(--tm)"/>
+          <circle cx="120" cy="170" r="4" fill="var(--tm)"/>
+          <circle cx="250" cy="190" r="4" fill="var(--tm)"/>
+          <circle cx="200" cy="250" r="4" fill="var(--violet)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hint" style="position:absolute">Press → or Space to advance · P to export PDF</div>
+  </section>
+
+  <!-- ════════ SLIDE 2 — PROBLEM ════════ -->
+  <section class="slide">
+    <div class="kicker">The problem</div>
+    <h2 class="title" style="max-width:880px">Inspiration is everywhere.<br/>A <span class="g-brand">plan</span> is nowhere.</h2>
+    <p class="lead" style="max-width:760px;margin-top:16px">
+      Discovery already happens — on reels, blogs, group chats. But the gap between
+      <em>“I want to go there”</em> and <em>“here’s my trip”</em> has never been crossed.
+    </p>
+
+    <div class="row gap20" style="margin-top:38px">
+      <div class="card grow">
+        <div class="icobox" style="margin-bottom:14px">🗂️</div>
+        <h3>The saved-folder graveyard</h3>
+        <p>You save a stunning reel… and it dies in your saved folder. Hundreds of places, zero trips. Inspiration never becomes intent.</p>
+      </div>
+      <div class="card grow">
+        <div class="icobox" style="margin-bottom:14px">📑</div>
+        <h3>“Top 10” fits no one</h3>
+        <p>Generic listicles are written for everyone, so they suit nobody. The same answer is handed to the introvert and the party of six.</p>
+      </div>
+      <div class="card grow">
+        <div class="icobox" style="margin-bottom:14px">🌀</div>
+        <h3>Decision fatigue</h3>
+        <p>37 open tabs, 6 blogs, 3 maps — and still no decision. Planning a trip you’re excited about somehow feels like work.</p>
+      </div>
+    </div>
+
+    <div class="row center gap16" style="margin-top:30px;padding:16px 22px;border-radius:16px;
+      background:rgba(255,90,145,.08);border:1px solid var(--bd-l);max-width:760px">
+      <span style="font-size:26px">😮‍💨</span>
+      <p style="font-size:17px;color:var(--ts)">The middle of the travel funnel —
+        <b style="color:var(--rose-l)">turning a feeling into a plan</b> — is still completely unsolved.</p>
+    </div>
+    <div class="sfoot"><b>sonder</b> &nbsp;·&nbsp; the planning gap</div><div class="snum">02</div>
+  </section>
+
+  <!-- ════════ SLIDE 3 — INSIGHT / SOLUTION ════════ -->
+  <section class="slide">
+    <div class="row gap32" style="height:100%">
+      <div class="col grow" style="justify-content:center;max-width:640px">
+        <div class="kicker">The insight</div>
+        <h2 class="title">Taste is personal.<br/>Travel discovery <span class="g-teal">isn’t — yet.</span></h2>
+        <p class="lead" style="margin-top:18px">
+          Spotify learned your music. Netflix learned your taste in film.
+          Nobody has credibly learned <em>where you’d actually love to be.</em>
+        </p>
+        <div class="divider"></div>
+        <p style="font-size:22px;font-weight:600;line-height:1.4">
+          SONDER learns your travel taste — then hands you places <span class="g-brand">and complete plans</span> that fit it.
+        </p>
+        <div class="col gap12" style="margin-top:22px">
+          <div class="row center gap12"><span class="dot-led"></span><span class="sec"><b>Tune</b> — a playful onboarding maps your taste across emotional axes.</span></div>
+          <div class="row center gap12"><span class="dot-led"></span><span class="sec"><b>Discover</b> — every destination is scored against <i>your</i> profile.</span></div>
+          <div class="row center gap12"><span class="dot-led"></span><span class="sec"><b>Go</b> — tap any place for a real, day-by-day itinerary.</span></div>
+        </div>
+      </div>
+
+      <!-- Home wireframe -->
+      <div class="col center" style="justify-content:center;flex:none;width:330px">
+        <div class="wftitle" style="margin-bottom:14px">The taste-ranked feed</div>
+        <!-- PHONE: HOME -->
+        <svg width="300" height="540" viewBox="0 0 300 540" class="phone">
+          <defs>
+            <linearGradient id="hcard1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff5a91"/></linearGradient>
+            <linearGradient id="hcard2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5c8"/><stop offset="1" stop-color="#38d8ff"/></linearGradient>
+          </defs>
+          <rect x="2" y="2" width="296" height="536" rx="34" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+          <!-- topbar -->
+          <text x="24" y="46" font-family="Playfair Display" font-size="20" font-weight="700" fill="#f4f4ff">sonder</text>
+          <circle cx="214" cy="40" r="14" fill="rgba(0,229,200,.16)" stroke="rgba(0,229,200,.4)"/><text x="214" y="45" font-size="13" text-anchor="middle">🌍</text>
+          <circle cx="248" cy="40" r="14" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.16)"/><text x="248" y="45" font-size="12" text-anchor="middle">🔔</text>
+          <circle cx="276" cy="40" r="14" fill="rgba(163,116,255,.18)" stroke="rgba(163,116,255,.45)"/><text x="276" y="45" font-size="12" text-anchor="middle">👤</text>
+          <!-- greeting -->
+          <text x="24" y="82" font-size="11" fill="rgba(244,244,255,.45)" letter-spacing="1">YOUR VIBE TODAY</text>
+          <text x="24" y="104" font-family="Outfit" font-size="15" font-weight="600" fill="#f4f4ff">Good evening.</text>
+          <text x="24" y="124" font-family="Playfair Display" font-size="15" font-style="italic" fill="#ffb300">Quiet chaos &amp; golden light.</text>
+          <!-- chips -->
+          <rect x="24" y="138" width="78" height="24" rx="12" fill="rgba(255,179,0,.12)" stroke="rgba(255,179,0,.4)"/><text x="63" y="154" font-size="10" fill="#ffcc55" text-anchor="middle">🌅 Golden</text>
+          <rect x="110" y="138" width="66" height="24" rx="12" fill="rgba(0,229,200,.12)" stroke="rgba(0,229,200,.4)"/><text x="143" y="154" font-size="10" fill="#40f0d8" text-anchor="middle">🌊 Off-grid</text>
+          <rect x="184" y="138" width="66" height="24" rx="12" fill="rgba(163,116,255,.13)" stroke="rgba(163,116,255,.45)"/><text x="217" y="154" font-size="10" fill="#c4a0ff" text-anchor="middle">🏙️ Neon</text>
+          <!-- for you label -->
+          <text x="24" y="190" font-size="13" font-weight="700" fill="#f4f4ff">✦ For you</text>
+          <text x="276" y="190" font-size="11" fill="rgba(0,229,200,.8)" text-anchor="end">See all →</text>
+          <!-- cards -->
+          <g>
+            <rect x="24" y="202" width="124" height="150" rx="16" fill="url(#hcard1)"/>
+            <rect x="24" y="202" width="124" height="150" rx="16" fill="rgba(10,10,28,.35)"/>
+            <rect x="92" y="212" width="48" height="20" rx="10" fill="rgba(70,230,160,.92)"/><text x="116" y="226" font-size="11" font-weight="700" fill="#0c2e20" text-anchor="middle">94%</text>
+            <text x="34" y="330" font-size="13" font-weight="700" fill="#fff">Hampi</text>
+            <text x="34" y="345" font-size="9" fill="rgba(255,255,255,.8)">India · ruins &amp; calm</text>
+          </g>
+          <g>
+            <rect x="152" y="202" width="124" height="150" rx="16" fill="url(#hcard2)"/>
+            <rect x="152" y="202" width="124" height="150" rx="16" fill="rgba(10,10,28,.35)"/>
+            <rect x="220" y="212" width="48" height="20" rx="10" fill="rgba(70,230,160,.92)"/><text x="244" y="226" font-size="11" font-weight="700" fill="#0c2e20" text-anchor="middle">88%</text>
+            <text x="162" y="330" font-size="13" font-weight="700" fill="#fff">Hallstatt</text>
+            <text x="162" y="345" font-size="9" fill="rgba(255,255,255,.8)">Austria · lakes</text>
+          </g>
+          <!-- second row hint -->
+          <text x="24" y="386" font-size="13" font-weight="700" fill="#f4f4ff">🇮🇳 Beyond the obvious</text>
+          <rect x="24" y="398" width="124" height="58" rx="14" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.1)"/>
+          <rect x="152" y="398" width="124" height="58" rx="14" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.1)"/>
+          <!-- bottom nav -->
+          <rect x="14" y="476" width="272" height="50" rx="20" fill="rgba(20,20,42,.9)" stroke="rgba(255,255,255,.1)"/>
+          <text x="44" y="500" font-size="14" text-anchor="middle" fill="#00e5c8">✦</text><text x="44" y="514" font-size="8" text-anchor="middle" fill="#00e5c8">Discover</text>
+          <text x="104" y="500" font-size="14" text-anchor="middle">🧭</text><text x="104" y="514" font-size="8" text-anchor="middle" fill="rgba(244,244,255,.45)">Taste</text>
+          <circle cx="150" cy="500" r="20" fill="url(#hcard2)"/><text x="150" y="506" font-size="16" text-anchor="middle" fill="#0c2e20">✦</text>
+          <text x="196" y="500" font-size="14" text-anchor="middle">🗂️</text><text x="196" y="514" font-size="8" text-anchor="middle" fill="rgba(244,244,255,.45)">Trips</text>
+          <text x="256" y="500" font-size="14" text-anchor="middle">💾</text><text x="256" y="514" font-size="8" text-anchor="middle" fill="rgba(244,244,255,.45)">Saved</text>
+        </svg>
+      </div>
+    </div>
+    <div class="sfoot"><b>sonder</b> &nbsp;·&nbsp; the solution</div><div class="snum">03</div>
+  </section>
+
+  <!-- ════════ SLIDE 4 — HOW IT WORKS ════════ -->
+  <section class="slide">
+    <div class="kicker">How it works</div>
+    <h2 class="title">Three steps from <span class="g-teal">feeling</span> to <span class="g-brand">itinerary</span>.</h2>
+
+    <div class="row gap24" style="margin-top:30px;flex:1">
+      <!-- 1 TUNE -->
+      <div class="col center grow" style="justify-content:flex-start">
+        <svg width="186" height="330" viewBox="0 0 186 330" class="phone">
+          <rect x="2" y="2" width="182" height="326" rx="26" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+          <text x="16" y="30" font-family="Playfair Display" font-size="13" font-weight="700" fill="#f4f4ff">sonder</text>
+          <circle cx="120" cy="26" r="3" fill="#a374ff"/><circle cx="132" cy="26" r="3" fill="#a374ff"/><circle cx="144" cy="26" r="3" fill="rgba(255,255,255,.2)"/>
+          <text x="170" y="30" font-size="9" fill="rgba(244,244,255,.45)" text-anchor="end">Skip →</text>
+          <text x="16" y="58" font-family="Playfair Display" font-size="15" font-weight="700" fill="#f4f4ff">What pulls you</text>
+          <text x="16" y="76" font-family="Playfair Display" font-size="15" font-weight="700" fill="#ff5a91">emotionally?</text>
+          <text x="16" y="94" font-size="8.5" fill="rgba(244,244,255,.5)">Pick at least 5.</text>
+          <!-- vibe grid -->
+          <g font-size="9" fill="#f4f4ff">
+            <rect x="16" y="104" width="74" height="46" rx="11" fill="rgba(255,179,0,.16)" stroke="rgba(255,179,0,.5)"/><text x="53" y="123" text-anchor="middle">🌅</text><text x="53" y="140" text-anchor="middle" font-size="8">Golden hour</text>
+            <rect x="96" y="104" width="74" height="46" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/><text x="133" y="123" text-anchor="middle">🏙️</text><text x="133" y="140" text-anchor="middle" font-size="8">Neon nights</text>
+            <rect x="16" y="156" width="74" height="46" rx="11" fill="rgba(0,229,200,.16)" stroke="rgba(0,229,200,.5)"/><text x="53" y="175" text-anchor="middle">🌊</text><text x="53" y="192" text-anchor="middle" font-size="8">Off-grid</text>
+            <rect x="96" y="156" width="74" height="46" rx="11" fill="rgba(163,116,255,.18)" stroke="rgba(163,116,255,.5)"/><text x="133" y="175" text-anchor="middle">🌸</text><text x="133" y="192" text-anchor="middle" font-size="8">Wabi-sabi</text>
+            <rect x="16" y="208" width="74" height="46" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/><text x="53" y="227" text-anchor="middle">🔥</text><text x="53" y="244" text-anchor="middle" font-size="8">Alive</text>
+            <rect x="96" y="208" width="74" height="46" rx="11" fill="rgba(255,90,145,.16)" stroke="rgba(255,90,145,.5)"/><text x="133" y="227" text-anchor="middle">🎨</text><text x="133" y="244" text-anchor="middle" font-size="8">Artful</text>
+          </g>
+          <rect x="16" y="266" width="154" height="6" rx="3" fill="rgba(255,255,255,.1)"/><rect x="16" y="266" width="96" height="6" rx="3" fill="#a374ff"/>
+          <rect x="16" y="284" width="154" height="30" rx="15" fill="url(#hcard1)" opacity=".95"/><text x="93" y="304" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Build my vibe →</text>
+          <defs><linearGradient id="hcard1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a374ff"/><stop offset="1" stop-color="#ff5a91"/></linearGradient></defs>
+        </svg>
+        <div class="row center gap8" style="margin-top:16px"><span class="pill-num g-teal" style="font-size:24px">1</span><span class="wftitle">Tune</span></div>
+        <p class="wfcap" style="max-width:210px">A 60-second emotional onboarding becomes your <b style="color:var(--ts)">taste graph</b> &amp; archetype.</p>
+      </div>
+
+      <!-- arrow -->
+      <div class="col center" style="justify-content:center;flex:none"><span style="font-size:30px;color:var(--td)">→</span></div>
+
+      <!-- 2 DISCOVER -->
+      <div class="col center grow" style="justify-content:flex-start">
+        <svg width="186" height="330" viewBox="0 0 186 330" class="phone">
+          <rect x="2" y="2" width="182" height="326" rx="26" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+          <defs>
+            <radialGradient id="g4sph" cx="40%" cy="34%" r="72%"><stop offset="0" stop-color="#3a3a72"/><stop offset="1" stop-color="#17172f"/></radialGradient>
+          </defs>
+          <text x="93" y="28" font-size="10" fill="rgba(244,244,255,.6)" text-anchor="middle">Filter the globe</text>
+          <circle cx="93" cy="120" r="74" fill="url(#g4sph)" stroke="rgba(255,255,255,.12)"/>
+          <g stroke="rgba(255,255,255,.1)" fill="none"><ellipse cx="93" cy="120" rx="74" ry="26"/><ellipse cx="93" cy="120" rx="74" ry="52"/><ellipse cx="93" cy="120" rx="26" ry="74"/><ellipse cx="93" cy="120" rx="52" ry="74"/></g>
+          <circle cx="74" cy="92" r="5" fill="#46e6a0"/><circle cx="116" cy="108" r="5" fill="#46e6a0"/><circle cx="84" cy="148" r="5" fill="#46e6a0"/>
+          <circle cx="120" cy="146" r="3.5" fill="rgba(244,244,255,.4)"/><circle cx="64" cy="128" r="3.5" fill="rgba(244,244,255,.4)"/>
+          <!-- filter chips -->
+          <rect x="16" y="208" width="44" height="20" rx="10" fill="rgba(0,229,200,.16)" stroke="rgba(0,229,200,.5)"/><text x="38" y="222" font-size="8.5" fill="#40f0d8" text-anchor="middle">Warm</text>
+          <rect x="66" y="208" width="50" height="20" rx="10" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/><text x="91" y="222" font-size="8" fill="#f4f4ff" text-anchor="middle">Low crowd</text>
+          <rect x="122" y="208" width="48" height="20" rx="10" fill="rgba(255,179,0,.16)" stroke="rgba(255,179,0,.5)"/><text x="146" y="222" font-size="8.5" fill="#ffcc55" text-anchor="middle">₹ Budget</text>
+          <!-- results -->
+          <rect x="16" y="238" width="154" height="30" rx="10" fill="rgba(70,230,160,.1)" stroke="rgba(70,230,160,.35)"/><circle cx="32" cy="253" r="6" fill="#46e6a0"/><text x="46" y="257" font-size="9" fill="#f4f4ff">Tbilisi · 91% match</text>
+          <rect x="16" y="272" width="154" height="30" rx="10" fill="rgba(70,230,160,.1)" stroke="rgba(70,230,160,.35)"/><circle cx="32" cy="287" r="6" fill="#46e6a0"/><text x="46" y="291" font-size="9" fill="#f4f4ff">Kotor · 89% match</text>
+        </svg>
+        <div class="row center gap8" style="margin-top:16px"><span class="pill-num g-teal" style="font-size:24px">2</span><span class="wftitle">Discover</span></div>
+        <p class="wfcap" style="max-width:210px">Every place scored to you. Spin the <b style="color:var(--ts)">globe</b>; matches glow green.</p>
+      </div>
+
+      <div class="col center" style="justify-content:center;flex:none"><span style="font-size:30px;color:var(--td)">→</span></div>
+
+      <!-- 3 GO -->
+      <div class="col center grow" style="justify-content:flex-start">
+        <svg width="186" height="330" viewBox="0 0 186 330" class="phone">
+          <rect x="2" y="2" width="182" height="326" rx="26" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+          <defs><linearGradient id="g4hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ff5a91"/></linearGradient></defs>
+          <rect x="2" y="2" width="182" height="92" rx="26" fill="url(#g4hero)"/>
+          <rect x="2" y="60" width="182" height="34" fill="rgba(20,20,42,.55)"/>
+          <text x="16" y="50" font-size="9" fill="rgba(255,255,255,.85)">3-DAY ITINERARY</text>
+          <text x="16" y="80" font-family="Playfair Display" font-size="16" font-weight="700" fill="#fff">Kyoto · 92%</text>
+          <!-- day tabs -->
+          <rect x="16" y="104" width="44" height="22" rx="11" fill="#00e5c8"/><text x="38" y="119" font-size="9" font-weight="700" fill="#0c2e20" text-anchor="middle">Day 1</text>
+          <rect x="66" y="104" width="44" height="22" rx="11" fill="rgba(255,255,255,.06)"/><text x="88" y="119" font-size="9" fill="#f4f4ff" text-anchor="middle">Day 2</text>
+          <rect x="116" y="104" width="44" height="22" rx="11" fill="rgba(255,255,255,.06)"/><text x="138" y="119" font-size="9" fill="#f4f4ff" text-anchor="middle">Day 3</text>
+          <!-- stops -->
+          <g>
+            <line x1="24" y1="148" x2="24" y2="252" stroke="rgba(255,255,255,.15)"/>
+            <circle cx="24" cy="150" r="4" fill="#ffb300"/><text x="36" y="146" font-size="8" fill="rgba(244,244,255,.5)">08:00</text><text x="36" y="158" font-size="9.5" font-weight="600" fill="#f4f4ff">⛩️ Fushimi Inari</text>
+            <circle cx="24" cy="186" r="4" fill="#00e5c8"/><text x="36" y="182" font-size="8" fill="rgba(244,244,255,.5)">11:00</text><text x="36" y="194" font-size="9.5" font-weight="600" fill="#f4f4ff">🍵 Gion tea house</text>
+            <circle cx="24" cy="222" r="4" fill="#a374ff"/><text x="36" y="218" font-size="8" fill="rgba(244,244,255,.5)">14:30</text><text x="36" y="230" font-size="9.5" font-weight="600" fill="#f4f4ff">🎋 Arashiyama grove</text>
+          </g>
+          <rect x="16" y="268" width="74" height="30" rx="15" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.16)"/><text x="53" y="287" font-size="9.5" fill="#f4f4ff" text-anchor="middle">View</text>
+          <rect x="96" y="268" width="74" height="30" rx="15" fill="url(#g4hero)"/><text x="133" y="287" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">⬇ PDF</text>
+        </svg>
+        <div class="row center gap8" style="margin-top:16px"><span class="pill-num g-brand" style="font-size:24px">3</span><span class="wftitle">Go</span></div>
+        <p class="wfcap" style="max-width:210px">A real <b style="color:var(--ts)">day-by-day plan</b> — save it, take it offline, export to PDF.</p>
+      </div>
+    </div>
+    <div class="snum">04</div>
+  </section>
+
+  <!-- ════════ SLIDE 5 — TASTE ENGINE ════════ -->
+  <section class="slide">
+    <div class="row gap32" style="height:100%">
+      <div class="col grow" style="justify-content:center;max-width:600px">
+        <div class="kicker">The moat</div>
+        <h2 class="title">Not keyword search.<br/>A <span class="g-brand">taste vector.</span></h2>
+        <p class="lead" style="margin-top:16px">
+          Onboarding builds a multi-axis taste profile. Every destination carries its own vector.
+          A cosine match produces a <b style="color:var(--teal-l)">personal % fit</b> — computed live, on-device.
+        </p>
+        <div class="col gap14" style="margin-top:24px;gap:14px">
+          <div class="row gap14 center"><div class="icobox">🧭</div><div><b>Emotional axes</b><br/><span class="muted" style="font-size:14px">solitude↔energy, nature↔city, slow↔fast, comfort↔raw…</span></div></div>
+          <div class="row gap14 center"><div class="icobox">🪪</div><div><b>Your archetype</b><br/><span class="muted" style="font-size:14px">“The Slow Wanderer”, “The Culture Hunter” — identity, not tags</span></div></div>
+          <div class="row gap14 center"><div class="icobox">📈</div><div><b>It compounds</b><br/><span class="muted" style="font-size:14px">every save &amp; trip sharpens the match — the data moat grows</span></div></div>
+        </div>
+      </div>
+
+      <!-- vector diagram -->
+      <div class="col center" style="justify-content:center;flex:none;width:460px">
+        <svg width="440" height="430" viewBox="0 0 440 430">
+          <defs>
+            <radialGradient id="radg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(163,116,255,.25)"/><stop offset="1" stop-color="transparent"/></radialGradient>
+          </defs>
+          <!-- radar -->
+          <g transform="translate(130,150)">
+            <circle r="120" fill="url(#radg)"/>
+            <g stroke="rgba(255,255,255,.12)" fill="none">
+              <polygon points="0,-110 95,-55 95,55 0,110 -95,55 -95,-55"/>
+              <polygon points="0,-73 63,-37 63,37 0,73 -63,37 -63,-37"/>
+              <polygon points="0,-37 32,-18 32,18 0,37 -32,18 -32,-18"/>
+              <line x1="0" y1="0" x2="0" y2="-110"/><line x1="0" y1="0" x2="95" y2="-55"/><line x1="0" y1="0" x2="95" y2="55"/>
+              <line x1="0" y1="0" x2="0" y2="110"/><line x1="0" y1="0" x2="-95" y2="55"/><line x1="0" y1="0" x2="-95" y2="-55"/>
+            </g>
+            <polygon points="0,-96 78,-30 60,48 0,84 -70,40 -58,-44" fill="rgba(0,229,200,.20)" stroke="#00e5c8" stroke-width="2"/>
+            <g fill="#00e5c8"><circle cx="0" cy="-96" r="3.5"/><circle cx="78" cy="-30" r="3.5"/><circle cx="60" cy="48" r="3.5"/><circle cx="0" cy="84" r="3.5"/><circle cx="-70" cy="40" r="3.5"/><circle cx="-58" cy="-44" r="3.5"/></g>
+            <g font-size="10.5" fill="rgba(244,244,255,.6)" font-family="Outfit">
+              <text x="0" y="-122" text-anchor="middle">Nature</text>
+              <text x="108" y="-58" text-anchor="middle">Culture</text>
+              <text x="108" y="68" text-anchor="middle">Food</text>
+              <text x="0" y="128" text-anchor="middle">Pace</text>
+              <text x="-108" y="68" text-anchor="middle">Crowd</text>
+              <text x="-108" y="-58" text-anchor="middle">Budget</text>
+            </g>
+          </g>
+          <text x="130" y="318" font-size="12" fill="rgba(244,244,255,.5)" text-anchor="middle">your taste vector</text>
+          <!-- arrow to ranked list -->
+          <text x="300" y="60" font-size="11" fill="rgba(244,244,255,.45)" text-anchor="middle" letter-spacing="1">RANKED FOR YOU</text>
+          <g font-family="Outfit">
+            <rect x="252" y="80" width="172" height="40" rx="11" fill="rgba(70,230,160,.12)" stroke="rgba(70,230,160,.4)"/>
+            <text x="266" y="105" font-size="13" font-weight="600" fill="#f4f4ff">Kyoto</text><text x="410" y="105" font-size="13" font-weight="700" fill="#46e6a0" text-anchor="end">92%</text>
+            <rect x="252" y="128" width="172" height="40" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+            <text x="266" y="153" font-size="13" font-weight="600" fill="#f4f4ff">Hampi</text><text x="410" y="153" font-size="13" font-weight="700" fill="#46e6a0" text-anchor="end">88%</text>
+            <rect x="252" y="176" width="172" height="40" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+            <text x="266" y="201" font-size="13" font-weight="600" fill="#f4f4ff">Hallstatt</text><text x="410" y="201" font-size="13" font-weight="700" fill="#ffb300" text-anchor="end">81%</text>
+            <rect x="252" y="224" width="172" height="40" rx="11" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)"/>
+            <text x="266" y="249" font-size="13" font-weight="600" fill="#f4f4ff">Tbilisi</text><text x="410" y="249" font-size="13" font-weight="700" fill="#ffb300" text-anchor="end">76%</text>
+          </g>
+          <path d="M252,130 C232,150 232,150 250,168" stroke="rgba(244,244,255,.25)" fill="none" stroke-dasharray="3 3"/>
+          <text x="338" y="300" font-size="12" fill="rgba(244,244,255,.5)" text-anchor="middle">256 places, re-sorted live</text>
+        </svg>
+      </div>
+    </div>
+    <div class="sfoot"><b>sonder</b> &nbsp;·&nbsp; the taste engine</div><div class="snum">05</div>
+  </section>
+
+  <!-- ════════ SLIDE 6 — THE GLOBE ════════ -->
+  <section class="slide">
+    <div class="row gap32" style="height:100%">
+      <!-- big globe -->
+      <div class="col center" style="justify-content:center;flex:none;width:520px">
+        <svg width="480" height="480" viewBox="0 0 480 480" class="phone">
+          <defs>
+            <radialGradient id="bigsph" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#3d3d78"/><stop offset="58%" stop-color="#252549"/><stop offset="100%" stop-color="#14142c"/></radialGradient>
+            <radialGradient id="bigglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(70,230,160,.28)"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+          </defs>
+          <circle cx="240" cy="240" r="230" fill="url(#bigglow)"/>
+          <circle cx="240" cy="240" r="190" fill="url(#bigsph)" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>
+          <g stroke="rgba(255,255,255,.10)" fill="none" stroke-width="1">
+            <ellipse cx="240" cy="240" rx="190" ry="64"/><ellipse cx="240" cy="240" rx="190" ry="128"/>
+            <ellipse cx="240" cy="240" rx="64" ry="190"/><ellipse cx="240" cy="240" rx="128" ry="190"/>
+            <line x1="50" y1="240" x2="430" y2="240"/>
+          </g>
+          <!-- matches glowing green -->
+          <g>
+            <circle cx="190" cy="150" r="9" fill="#46e6a0"><animate attributeName="r" values="9;11;9" dur="2.5s" repeatCount="indefinite"/></circle>
+            <circle cx="300" cy="190" r="9" fill="#46e6a0"><animate attributeName="r" values="9;12;9" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx="175" cy="300" r="9" fill="#46e6a0"><animate attributeName="r" values="9;11;9" dur="2.7s" repeatCount="indefinite"/></circle>
+            <circle cx="310" cy="300" r="8" fill="#46e6a0"/>
+            <circle cx="255" cy="135" r="8" fill="#46e6a0"/>
+          </g>
+          <!-- dimmed non-matches -->
+          <g fill="rgba(244,244,255,.34)">
+            <circle cx="230" cy="220" r="5"/><circle cx="160" cy="220" r="5"/><circle cx="330" cy="240" r="5"/>
+            <circle cx="270" cy="320" r="5"/><circle cx="210" cy="350" r="5"/><circle cx="290" cy="160" r="5"/>
+          </g>
+          <text x="240" y="468" font-size="13" fill="rgba(244,244,255,.55)" text-anchor="middle">5 of 256 match your filters — and they glow.</text>
+        </svg>
+      </div>
+
+      <div class="col grow" style="justify-content:center">
+        <div class="kicker">The signature moment</div>
+        <h2 class="title">Spin the planet.<br/>Watch it <span class="g-teal">agree with you.</span></h2>
+        <p class="lead" style="margin-top:16px;max-width:520px">
+          A pure-SVG rotating globe. Filter by <b style="color:var(--tp)">climate, footfall &amp; price</b> —
+          destinations that fit turn green in real time. Tap a glowing dot, get the place and its plan.
+        </p>
+        <div class="row gap12" style="margin-top:22px;flex-wrap:wrap;max-width:520px">
+          <span class="chip teal">🌡️ Cold · Mild · Warm · Hot</span>
+          <span class="chip">👣 Unexplored → Extreme</span>
+          <span class="chip amber">₹ Budget → Crazy-rich</span>
+        </div>
+        <div class="divider" style="max-width:520px"></div>
+        <div class="row gap24">
+          <div><div class="pill-num g-teal" style="font-size:30px">100%</div><div class="muted" style="font-size:13px">client-side · offline</div></div>
+          <div><div class="pill-num g-brand" style="font-size:30px">0</div><div class="muted" style="font-size:13px">map API cost</div></div>
+          <div><div class="pill-num" style="font-size:30px;color:var(--green)">live</div><div class="muted" style="font-size:13px">re-match on every tap</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="snum">06</div>
+  </section>
+
+  <!-- ════════ SLIDE 7 — CONTENT DEPTH / TRUST ════════ -->
+  <section class="slide">
+    <div class="kicker">Depth &amp; trust</div>
+    <h2 class="title">Real plans, <span class="g-brand">not filler.</span></h2>
+    <p class="lead" style="max-width:840px;margin-top:14px">
+      The difference between a toy and a tool is whether you’d actually follow the plan.
+      SONDER’s itineraries are built on <b style="color:var(--tp)">genuine, named landmarks</b> — not invented ones.
+    </p>
+
+    <div class="row gap20" style="margin-top:34px;flex:1">
+      <div class="col gap20" style="flex:1.2">
+        <div class="row gap20">
+          <div class="card grow" style="text-align:center">
+            <div class="pill-num g-teal" style="font-size:52px">256</div>
+            <p style="margin-top:6px">destinations across India &amp; the world</p>
+          </div>
+          <div class="card grow" style="text-align:center">
+            <div class="pill-num g-brand" style="font-size:52px">170</div>
+            <p style="margin-top:6px">hand-authored, landmark-based 3-day itineraries</p>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(0,229,200,.07);border-color:var(--bd-teal)">
+          <h3>🛡️ We don’t fabricate landmarks</h3>
+          <p>If we can’t verify a place is real, we don’t print it. Lesser-known destinations fall back to an honest generated plan — never confident-sounding fiction. That’s what makes the itineraries trustworthy enough to actually travel by.</p>
+        </div>
+        <div class="row gap16">
+          <span class="chip">⏱️ Timed stops</span>
+          <span class="chip">📍 Real neighborhoods</span>
+          <span class="chip">🍜 Dishes not to miss</span>
+          <span class="chip">📊 Crowd &amp; cost</span>
+        </div>
+      </div>
+
+      <!-- itinerary detail wireframe -->
+      <div class="col center" style="flex:none;width:300px;justify-content:center">
+        <svg width="290" height="430" viewBox="0 0 290 430" class="phone">
+          <defs><linearGradient id="ihero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5c8"/><stop offset="1" stop-color="#a374ff"/></linearGradient></defs>
+          <rect x="2" y="2" width="286" height="426" rx="28" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+          <path d="M2,30 a28,28 0 0 1 28,-28 h230 a28,28 0 0 1 28,28 v86 h-286 z" fill="url(#ihero)"/>
+          <rect x="2" y="78" width="286" height="38" fill="rgba(20,20,42,.5)"/>
+          <text x="22" y="60" font-size="10" fill="rgba(255,255,255,.85)" letter-spacing="1">3-DAY ITINERARY · 92% MATCH</text>
+          <text x="22" y="102" font-family="Playfair Display" font-size="22" font-weight="700" fill="#fff">Kyoto, Japan</text>
+          <rect x="22" y="130" width="58" height="26" rx="13" fill="#00e5c8"/><text x="51" y="147" font-size="11" font-weight="700" fill="#0c2e20" text-anchor="middle">Day 1</text>
+          <rect x="86" y="130" width="58" height="26" rx="13" fill="rgba(255,255,255,.06)"/><text x="115" y="147" font-size="11" fill="#f4f4ff" text-anchor="middle">Day 2</text>
+          <rect x="150" y="130" width="58" height="26" rx="13" fill="rgba(255,255,255,.06)"/><text x="179" y="147" font-size="11" fill="#f4f4ff" text-anchor="middle">Day 3</text>
+          <line x1="34" y1="184" x2="34" y2="360" stroke="rgba(255,255,255,.14)"/>
+          <g>
+            <circle cx="34" cy="188" r="5" fill="#ffb300"/><text x="50" y="182" font-size="10" fill="rgba(244,244,255,.5)">08:00 · Southern Higashiyama</text><text x="50" y="197" font-size="13" font-weight="600" fill="#f4f4ff">⛩️ Fushimi Inari shrine</text>
+            <circle cx="34" cy="240" r="5" fill="#00e5c8"/><text x="50" y="234" font-size="10" fill="rgba(244,244,255,.5)">11:30 · Gion · ₹₹</text><text x="50" y="249" font-size="13" font-weight="600" fill="#f4f4ff">🍵 Tea house &amp; lanes</text>
+            <circle cx="34" cy="292" r="5" fill="#a374ff"/><text x="50" y="286" font-size="10" fill="rgba(244,244,255,.5)">14:30 · Arashiyama</text><text x="50" y="301" font-size="13" font-weight="600" fill="#f4f4ff">🎋 Bamboo grove walk</text>
+            <circle cx="34" cy="344" r="5" fill="#ff5a91"/><text x="50" y="338" font-size="10" fill="rgba(244,244,255,.5)">19:00 · Pontocho</text><text x="50" y="353" font-size="13" font-weight="600" fill="#f4f4ff">🍶 Riverside dinner</text>
+          </g>
+          <rect x="22" y="378" width="244" height="34" rx="17" fill="url(#ihero)"/><text x="144" y="400" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">View &amp; download itinerary</text>
+        </svg>
+      </div>
+    </div>
+    <div class="snum">07</div>
+  </section>
+
+  <!-- ════════ SLIDE 8 — WHAT'S NEXT ════════ -->
+  <section class="slide">
+    <div class="kicker">Roadmap · in build</div>
+    <h2 class="title">Closing the loop we <span class="g-brand">opened on slide&nbsp;two.</span></h2>
+
+    <div class="row gap24" style="margin-top:30px;flex:1">
+      <!-- Reel to destination -->
+      <div class="card col" style="flex:1;padding:28px">
+        <div class="row between center">
+          <h3 style="font-size:23px"><span class="icobox" style="width:42px;height:42px">🔗</span> Reel → Destination</h3>
+          <span class="tag" style="color:var(--teal)">NEXT</span>
+        </div>
+        <p style="margin-top:12px;font-size:15.5px">Paste a reel or link. SONDER extracts the place, matches it to your taste graph, and drops it straight into your world. <b style="color:var(--tp)">The saved-folder graveyard, solved.</b></p>
+        <!-- mini wireframe -->
+        <div class="row center gap16" style="margin-top:auto;padding-top:20px">
+          <svg width="150" height="200" viewBox="0 0 150 200">
+            <rect x="2" y="2" width="146" height="196" rx="20" fill="#20203f" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+            <rect x="16" y="16" width="118" height="96" rx="12" fill="url(#reelg)"/>
+            <defs><linearGradient id="reelg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#a374ff"/></linearGradient></defs>
+            <polygon points="62,52 62,76 84,64" fill="rgba(255,255,255,.9)"/>
+            <text x="24" y="100" font-size="8" fill="rgba(255,255,255,.85)">📍 @wander.reels</text>
+            <rect x="16" y="124" width="118" height="26" rx="13" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.16)"/><text x="26" y="141" font-size="9" fill="rgba(244,244,255,.6)">Paste a link…</text>
+            <rect x="16" y="158" width="118" height="28" rx="14" fill="url(#reelg)"/><text x="75" y="176" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">Extract place</text>
+          </svg>
+          <span style="font-size:24px;color:var(--td)">→</span>
+          <svg width="150" height="200" viewBox="0 0 150 200">
+            <rect x="2" y="2" width="146" height="196" rx="20" fill="#20203f" stroke="rgba(70,230,160,.4)" stroke-width="2"/>
+            <text x="20" y="32" font-size="9" fill="#46e6a0">✓ DETECTED</text>
+            <rect x="16" y="42" width="118" height="80" rx="12" fill="url(#reelg2)"/>
+            <defs><linearGradient id="reelg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5c8"/><stop offset="1" stop-color="#38d8ff"/></linearGradient></defs>
+            <rect x="86" y="50" width="40" height="18" rx="9" fill="rgba(70,230,160,.95)"/><text x="106" y="63" font-size="9" font-weight="700" fill="#0c2e20" text-anchor="middle">88%</text>
+            <text x="24" y="112" font-size="11" font-weight="700" fill="#fff">Hallstatt</text>
+            <text x="20" y="140" font-size="9" fill="rgba(244,244,255,.6)">Austria · lakes &amp; alps</text>
+            <rect x="16" y="156" width="118" height="28" rx="14" fill="rgba(70,230,160,.16)" stroke="rgba(70,230,160,.5)"/><text x="75" y="174" font-size="9.5" font-weight="700" fill="#46e6a0" text-anchor="middle">Add to my world</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- PDF export -->
+      <div class="card col" style="flex:1;padding:28px">
+        <div class="row between center">
+          <h3 style="font-size:23px"><span class="icobox" style="width:42px;height:42px">📄</span> Take-it-with-you PDF</h3>
+          <span class="tag" style="color:var(--teal)">NEXT</span>
+        </div>
+        <p style="margin-top:12px;font-size:15.5px">Export any itinerary as a beautifully formatted PDF — straight to the phone. <b style="color:var(--tp)">Offline, shareable, gift-able.</b> A creative, structured layout, not a text dump.</p>
+        <div class="row center" style="margin-top:auto;padding-top:20px;justify-content:center;gap:18px">
+          <!-- pdf cover -->
+          <svg width="150" height="200" viewBox="0 0 150 200" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))">
+            <rect x="6" y="6" width="138" height="188" rx="8" fill="#1c1c3a"/>
+            <rect x="6" y="6" width="138" height="78" rx="8" fill="url(#pdfg)"/>
+            <defs><linearGradient id="pdfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ff5a91"/></linearGradient></defs>
+            <text x="18" y="32" font-size="8" fill="rgba(255,255,255,.85)" letter-spacing="1">SONDER · 3-DAY PLAN</text>
+            <text x="18" y="58" font-family="Playfair Display" font-size="20" font-weight="700" fill="#fff">Kyoto</text>
+            <text x="18" y="72" font-size="8" fill="rgba(255,255,255,.85)">92% your taste</text>
+            <g>
+              <text x="18" y="104" font-size="8" font-weight="700" fill="#00e5c8">DAY 1</text>
+              <rect x="18" y="110" width="114" height="4" rx="2" fill="rgba(255,255,255,.18)"/><rect x="18" y="120" width="92" height="4" rx="2" fill="rgba(255,255,255,.12)"/>
+              <text x="18" y="140" font-size="8" font-weight="700" fill="#a374ff">DAY 2</text>
+              <rect x="18" y="146" width="114" height="4" rx="2" fill="rgba(255,255,255,.18)"/><rect x="18" y="156" width="80" height="4" rx="2" fill="rgba(255,255,255,.12)"/>
+              <text x="18" y="176" font-size="8" font-weight="700" fill="#ffb300">DAY 3</text>
+              <rect x="18" y="182" width="100" height="4" rx="2" fill="rgba(255,255,255,.18)"/>
+            </g>
+          </svg>
+          <div class="col gap8" style="font-size:13px;color:var(--ts)">
+            <span class="row center gap8"><span class="dot-led"></span> Cover + day sections</span>
+            <span class="row center gap8"><span class="dot-led"></span> Stop details &amp; timing</span>
+            <span class="row center gap8"><span class="dot-led"></span> SONDER branding</span>
+            <span class="row center gap8"><span class="dot-led"></span> One-tap, on-device</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sfoot"><b>sonder</b> &nbsp;·&nbsp; from planner to habit</div><div class="snum">08</div>
+  </section>
+
+  <!-- ════════ SLIDE 9 — WHY NOW / MARKET / MODEL ════════ -->
+  <section class="slide">
+    <div class="kicker">Why now · market · model</div>
+    <h2 class="title">The <span class="g-teal">missing middle</span> of the travel funnel.</h2>
+
+    <div class="row gap20" style="margin-top:26px">
+      <!-- why now -->
+      <div class="col gap14" style="flex:1">
+        <span class="tag">Why now</span>
+        <div class="card" style="padding:18px"><h3 style="font-size:17px">📱 Reels are the new travel agent</h3><p>Discovery already lives on social — nothing converts it to a plan.</p></div>
+        <div class="card" style="padding:18px"><h3 style="font-size:17px">🤖 Personalization got cheap</h3><p>Per-user ranking is finally feasible on-device, at zero marginal cost.</p></div>
+        <div class="card" style="padding:18px"><h3 style="font-size:17px">✈️ Travel turned experiential</h3><p>People want <i>their</i> trip, not the brochure trip.</p></div>
+      </div>
+
+      <!-- funnel -->
+      <div class="col" style="flex:1.1;justify-content:center;align-items:center">
+        <span class="tag" style="align-self:flex-start">The funnel</span>
+        <svg width="380" height="320" viewBox="0 0 380 320">
+          <rect x="40" y="20" width="300" height="58" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.14)"/>
+          <text x="190" y="46" font-size="14" font-weight="600" fill="#f4f4ff" text-anchor="middle">Inspiration</text>
+          <text x="190" y="65" font-size="11" fill="rgba(244,244,255,.5)" text-anchor="middle">Instagram · TikTok · YouTube</text>
+          <rect x="80" y="118" width="220" height="80" rx="14" fill="rgba(0,229,200,.12)" stroke="var(--bd-teal)" stroke-width="2"/>
+          <text x="190" y="150" font-size="15" font-weight="700" fill="#40f0d8" text-anchor="middle">The planning gap</text>
+          <text x="190" y="172" font-size="12" fill="rgba(244,244,255,.7)" text-anchor="middle">unloved · unsolved</text>
+          <text x="190" y="190" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">▸ SONDER lives here ◂</text>
+          <rect x="120" y="238" width="140" height="58" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.14)"/>
+          <text x="190" y="264" font-size="14" font-weight="600" fill="#f4f4ff" text-anchor="middle">Booking</text>
+          <text x="190" y="283" font-size="11" fill="rgba(244,244,255,.5)" text-anchor="middle">OTAs · stays · flights</text>
+          <path d="M190,78 L190,116" stroke="rgba(244,244,255,.3)" stroke-width="2" marker-end="url(#ar)"/>
+          <path d="M190,198 L190,236" stroke="rgba(244,244,255,.3)" stroke-width="2" marker-end="url(#ar)"/>
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="rgba(244,244,255,.4)"/></marker></defs>
+        </svg>
+        <p class="muted" style="font-size:12.5px;text-align:center">We sit <b style="color:var(--ts)">between</b> social &amp; the OTAs — not against either.</p>
+      </div>
+
+      <!-- model -->
+      <div class="col gap14" style="flex:1">
+        <span class="tag">Business model</span>
+        <div class="card" style="padding:18px"><h3 style="font-size:17px">🆓 Free core</h3><p>Taste profile, discovery, itineraries — the habit-forming loop.</p></div>
+        <div class="card" style="padding:18px;border-color:var(--bd-violet)"><h3 style="font-size:17px">✦ SONDER+</h3><p>Offline packs, unlimited PDF exports, premium curated routes.</p></div>
+        <div class="card" style="padding:18px"><h3 style="font-size:17px">🤝 Partner rails</h3><p>Taste-matched stays &amp; experiences (affiliate) — shown only when they fit you, never spam.</p></div>
+      </div>
+    </div>
+    <div class="snum">09</div>
+  </section>
+
+  <!-- ════════ SLIDE 10 — VISION / TRACTION / ASK ════════ -->
+  <section class="slide" style="justify-content:center">
+    <div class="row gap32" style="align-items:center">
+      <div class="col grow" style="max-width:660px">
+        <div class="kicker">The vision</div>
+        <h2 class="title" style="font-size:46px">Sonder is the feeling that everyone’s story is as rich as yours.</h2>
+        <p class="lead" style="margin-top:16px">We’re building the app that helps you go <span class="g-brand">write yours</span> — travel that finally knows your taste.</p>
+
+        <div class="divider"></div>
+        <span class="tag">Where we are — a real, working product</span>
+        <div class="col gap8" style="margin-top:12px">
+          <div class="row center gap10" style="gap:10px"><span style="color:var(--green)">✓</span><span class="sec">Live: 256 destinations · 170 curated itineraries · taste engine · archetypes</span></div>
+          <div class="row center gap10" style="gap:10px"><span style="color:var(--green)">✓</span><span class="sec">Globe filter · saved places &amp; trips · offline + optional cloud sync</span></div>
+          <div class="row center gap10" style="gap:10px"><span style="color:var(--teal)">▸</span><span class="sec">In build: reel-to-destination · creative PDF export</span></div>
+        </div>
+      </div>
+
+      <div class="col center gap20" style="flex:none;width:380px">
+        <div class="card" style="width:100%;text-align:center;background:rgba(163,116,255,.08);border-color:var(--bd-violet)">
+          <div class="kicker" style="justify-content:center">The ask</div>
+          <p style="font-size:17px;color:var(--ts);line-height:1.5">Looking for <b style="color:var(--tp)">pilot users, design partners &amp; pre-seed backing</b> to turn the missing middle into a habit.</p>
+          <div class="btnish" style="margin-top:18px">Let’s build it together →</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--serif);font-weight:700;font-size:30px"><span class="g-brand">sonder</span></div>
+          <p class="muted" style="font-size:13px;margin-top:4px">kaushikkumarparija@gmail.com</p>
+        </div>
+      </div>
+    </div>
+    <div class="snum">10</div>
+  </section>
+
+</div><!-- /stage -->
+
+<!-- ── Controls ── -->
+<div class="ui topright">
+  <button id="btnPrint" title="Export to PDF (P)">⬇</button>
+  <button id="btnFull" title="Fullscreen (F)">⛶</button>
+</div>
+<div class="ui nav">
+  <button id="prev" title="Previous (←)">‹</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 10</span>
+  <button id="next" title="Next (→)">›</button>
+</div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var i = 0;
+
+  // build dots
+  slides.forEach(function(_, n){
+    var d = document.createElement('i');
+    d.addEventListener('click', function(){ go(n); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function go(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach(function(s,k){ s.classList.toggle('active', k===i); });
+    dots.forEach(function(d,k){ d.classList.toggle('on', k===i); });
+    counter.textContent = (i+1)+' / '+slides.length;
+  }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ go(0); }
+    else if(e.key==='End'){ go(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){ toggleFull(); }
+    else if(e.key==='p'||e.key==='P'){ window.print(); }
+  });
+
+  // fit stage to viewport
+  function fit(){
+    var s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform = 'translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  function toggleFull(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  document.getElementById('btnFull').addEventListener('click', toggleFull);
+  document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
+
+  // swipe (touch)
+  var x0=null;
+  stage.addEventListener('touchstart', function(e){ x0=e.touches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if(x0===null) return; var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>40){ dx<0?next():prev(); } x0=null;
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
