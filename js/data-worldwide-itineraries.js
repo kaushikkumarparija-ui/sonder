@@ -881,3 +881,570 @@ const WORLD_ITINERARIES = {
 };
 
 if (typeof Content !== "undefined") Content.addItineraries(WORLD_ITINERARIES);
+
+/* ══════════════════════════════════════════════
+   Batch 2 — next tier of recognizable cities.
+   Same rules: real, genuine landmarks only.
+   ══════════════════════════════════════════════ */
+const WORLD_ITINERARIES_2 = {
+  hobart_australia: [
+    [["9:00 AM","🎨","MONA","The Museum of Old and New Art, reached by ferry up the Derwent.","Hobart","Ticketed","culture"],
+     ["1:00 PM","🧺","Salamanca Market","Saturday stalls under the sandstone warehouses.","Salamanca","Free","market"],
+     ["5:00 PM","🏘️","Battery Point","Colonial cottages on the hill above the docks.","Hobart","Free","village"]],
+    [["7:00 AM","⛰️","Mount Wellington","Sunrise over the city from the summit lookout.","Hobart","Free","mountain"],
+     ["1:00 PM","🐟","Hobart waterfront","Fresh seafood at Constitution Dock.","Hobart","$$","food"],
+     ["5:00 PM","🏛️","Tasmanian Museum","Convict history and Tasmanian tigers.","Hobart","Free","culture"]],
+    [["9:00 AM","🦘","Bonorong Wildlife Sanctuary","Tasmanian devils and wombats up close.","Brighton","Ticketed","nature"],
+     ["1:00 PM","🍫","Cadbury Chocolate Factory","Tours and tastings on the Derwent.","Claremont","Ticketed","food"],
+     ["5:00 PM","🌊","Bellerive Beach","A quiet bay across the river.","Bellerive","Free","beach"]]
+  ],
+  utrecht_netherlands: [
+    [["9:00 AM","⛪","Dom Tower","Climb the Netherlands' tallest church tower.","Utrecht","Ticketed","temple"],
+     ["1:00 PM","🛶","Oudegracht canal","Wharf cellars turned cafés along the canal.","Utrecht","Free","river"],
+     ["5:00 PM","🎨","Centraal Museum","Dutch art and the Rietveld house.","Utrecht","Ticketed","culture"]],
+    [["9:00 AM","🚲","Cycle the canals","Utrecht by bike, the Dutch way.","Utrecht","Free","city"],
+     ["1:00 PM","🧺","Vredenburg Market","A lively square market.","Utrecht","Free","market"],
+     ["5:00 PM","🍻","Neude square bars","Café terraces in the old centre.","Utrecht","$$","food"]],
+    [["9:00 AM","🏰","Kasteel de Haar","The Netherlands' largest castle nearby.","Haarzuilens","Ticketed","culture"],
+     ["1:00 PM","🌷","Park Lepelenburg","A green break by the old fortifications.","Utrecht","Free","nature"],
+     ["5:00 PM","🌉","Wharf-cellar dinner","Dine in a converted canal-level cellar.","Utrecht","$$","food"]]
+  ],
+  sarajevo_bosnia_and_herzegovina: [
+    [["9:00 AM","🌉","Latin Bridge","Where the 1914 assassination changed the century.","Sarajevo","Free","culture"],
+     ["1:00 PM","🧺","Baščaršija","The Ottoman old bazaar — copper, coffee, ćevapi.","Sarajevo","Free","market"],
+     ["5:00 PM","🕍","Sebilj Fountain & mosques","Gazi Husrev-beg Mosque at dusk.","Sarajevo","Free","temple"]],
+    [["9:00 AM","🚇","Tunnel of Hope","The siege-era lifeline museum.","Butmir","Ticketed","culture"],
+     ["1:00 PM","⛰️","Yellow Fortress","A hilltop view over the whole valley.","Sarajevo","Free","view"],
+     ["5:00 PM","☕","Bosnian coffee house","Slow coffee, the local ritual.","Sarajevo","$","cafe"]],
+    [["9:00 AM","🎿","Trebević cable car","Up to the 1984 Olympic bobsled track.","Trebević","Ticketed","mountain"],
+     ["1:00 PM","🏛️","Sarajevo City Hall","Vijećnica, rebuilt after the war.","Sarajevo","Free","culture"],
+     ["5:00 PM","🍢","Ćevapi dinner","Grilled-meat sandwiches, Sarajevo's signature dish.","Sarajevo","$","food"]]
+  ],
+  tirana_albania: [
+    [["9:00 AM","🏛️","Skanderbeg Square","The vast central square and statue.","Tirana","Free","city"],
+     ["1:00 PM","🕍","Et'hem Bey Mosque","An 18th-century mosque by the square.","Tirana","Free","temple"],
+     ["5:00 PM","🎨","Bunk'Art","A Cold War bunker turned art-and-history museum.","Tirana","Ticketed","culture"]],
+    [["9:00 AM","🚡","Dajti Ekspres","A cable car up Tirana's mountain backdrop.","Dajti","Ticketed","mountain"],
+     ["1:00 PM","🌲","Dajti National Park","Pine forest trails with a city view.","Dajti","Free","nature"],
+     ["5:00 PM","🧺","Pyramid of Tirana","The renovated Hoxha-era pyramid, now a culture hub.","Tirana","Free","culture"]],
+    [["9:00 AM","🌈","Blloku district","Once party-elite only, now cafés and boutiques.","Tirana","Free","cafe"],
+     ["1:00 PM","🏛️","National History Museum","Albania's story beneath the giant socialist-era mosaic facade.","Tirana","Ticketed","culture"],
+     ["5:00 PM","🍷","Tirana rooftop dinner","Skyline views over Albanian small plates.","Tirana","$$","food"]]
+  ],
+  bagan_myanmar: [
+    [["5:30 AM","🎈","Sunrise over the temples","Hot-air balloon or hilltop view over 2,000 stupas.","Bagan","Ticketed","sunrise"],
+     ["10:00 AM","🛕","Ananda Temple","Bagan's most revered, gilded and symmetrical.","Bagan","Free","temple"],
+     ["4:00 PM","🌅","Shwesandaw Pagoda sunset","The classic sunset-over-the-plain viewpoint.","Bagan","Free","view"]],
+    [["8:00 AM","🚲","E-bike temple trail","Wind through the plain's smaller, quieter temples.","Bagan","Ticketed","ruins"],
+     ["1:00 PM","🛕","Dhammayangyi Temple","Bagan's largest temple, a brick maze inside.","Bagan","Free","temple"],
+     ["5:00 PM","🌊","Irrawaddy riverside","A boat ride as the river catches the light.","Bagan","Ticketed","river"]],
+    [["9:00 AM","🏺","Bagan lacquerware workshops","Watch artisans build Myanmar's famous lacquer craft.","Bagan","Free","craft"],
+     ["1:00 PM","🛕","Sulamani Temple","Intricate frescoes inside a 12th-century temple.","Bagan","Free","temple"],
+     ["5:00 PM","🍜","Mohinga dinner","Myanmar's national noodle dish.","Bagan","$","food"]]
+  ],
+  phnom_penh_cambodia: [
+    [["9:00 AM","👑","Royal Palace & Silver Pagoda","The Khmer king's residence and its emerald Buddha.","Phnom Penh","Ticketed","culture"],
+     ["1:00 PM","🧺","Central Market","The Art Deco dome and its stalls.","Phnom Penh","Free","market"],
+     ["5:00 PM","🌊","Sisowath Quay","Sunset along the Mekong riverside.","Phnom Penh","Free","river"]],
+    [["9:00 AM","🕯️","Tuol Sleng Genocide Museum","The Khmer Rouge's S-21 prison, now a memorial.","Phnom Penh","Ticketed","culture"],
+     ["1:00 PM","🕯️","Choeung Ek Killing Fields","A sobering, essential memorial outside the city.","Phnom Penh","Ticketed","culture"],
+     ["5:00 PM","☕","Riverside café","Quiet reflection over Cambodian coffee.","Phnom Penh","$","cafe"]],
+    [["9:00 AM","🛕","Wat Phnom","The hilltop temple the city is named for.","Phnom Penh","Free","temple"],
+     ["1:00 PM","🏛️","National Museum","Khmer sculpture from Angkor and beyond.","Phnom Penh","Ticketed","culture"],
+     ["5:00 PM","🍜","Khmer street food walk","Num banh chok and grilled skewers.","Phnom Penh","$","food"]]
+  ],
+  izmir_turkey: [
+    [["9:00 AM","🧺","Kemeraltı Bazaar","Izmir's sprawling Ottoman-era market.","Izmir","Free","market"],
+     ["1:00 PM","🏰","Kadifekale","The hilltop castle overlooking the bay.","Izmir","Free","view"],
+     ["5:00 PM","🌊","Kordon waterfront","The clock tower and seafront promenade.","Izmir","Free","city"]],
+    [["8:00 AM","🏛️","Ephesus day trip","The best-preserved ancient city in the Mediterranean.","Selçuk","Ticketed","ruins"],
+     ["1:00 PM","🕍","House of the Virgin Mary","A pilgrimage site near Ephesus.","Selçuk","Ticketed","temple"],
+     ["5:00 PM","🍢","Şirince village","Hilltop wine village above Ephesus.","Şirince","Free","village"]],
+    [["9:00 AM","🏛️","Agora of Smyrna","Izmir's own Roman marketplace ruins.","Izmir","Ticketed","ruins"],
+     ["1:00 PM","🎨","Izmir Ethnography Museum","Ottoman İzmir's daily life and crafts.","Izmir","Free","culture"],
+     ["5:00 PM","🍷","Alsancak nightlife","Izmir's buzzing bar and meze district.","Alsancak","$$","food"]]
+  ],
+  sofia_bulgaria: [
+    [["9:00 AM","⛪","Alexander Nevsky Cathedral","Sofia's golden-domed landmark.","Sofia","Free","temple"],
+     ["1:00 PM","🛍️","Vitosha Boulevard","The city's main pedestrian shopping street.","Sofia","Free","city"],
+     ["5:00 PM","🏛️","National Palace of Culture","Brutalist landmark and park.","Sofia","Free","culture"]],
+    [["9:00 AM","⛪","Boyana Church","UNESCO-listed medieval frescoes.","Boyana","Ticketed","temple"],
+     ["1:00 PM","⛰️","Vitosha Mountain","Hiking trails minutes from downtown.","Vitosha","Free","mountain"],
+     ["5:00 PM","🍷","Sofia craft beer bars","Bulgarian brews in the old centre.","Sofia","$$","food"]],
+    [["9:00 AM","🏛️","Serdica Archaeological Complex","Roman ruins beneath the modern city.","Sofia","Free","ruins"],
+     ["1:00 PM","🕍","Banya Bashi Mosque & Synagogue","Sofia's interfaith city-centre block.","Sofia","Free","culture"],
+     ["5:00 PM","🍢","Banitsa & shopska salad","A classic Bulgarian dinner.","Sofia","$","food"]]
+  ],
+  warsaw_poland: [
+    [["9:00 AM","🏛️","Old Town Market Square","Rebuilt brick-by-brick after WWII, now UNESCO-listed.","Warsaw","Free","culture"],
+     ["1:00 PM","🏰","Royal Castle","The seat of Polish kings, restored from ruins.","Warsaw","Ticketed","culture"],
+     ["5:00 PM","🌳","Łazienki Park","Palace-on-the-Water and free Chopin concerts.","Warsaw","Free","nature"]],
+    [["9:00 AM","🏛️","Warsaw Uprising Museum","An unflinching account of 1944.","Warsaw","Ticketed","culture"],
+     ["1:00 PM","🌆","Palace of Culture & Science","Stalin-era tower with a city-view deck.","Warsaw","Ticketed","view"],
+     ["5:00 PM","🧺","Hala Koszyki","A historic market hall turned food court.","Warsaw","$$","food"]],
+    [["9:00 AM","🏰","Wilanów Palace","Poland's grand baroque royal residence and gardens.","Warsaw","Ticketed","culture"],
+     ["1:00 PM","🌊","Vistula riverbank","Boulders, beach bars and the river skyline.","Warsaw","Free","river"],
+     ["5:00 PM","🥟","Pierogi dinner","Poland's dumplings, every filling imaginable.","Warsaw","$","food"]]
+  ],
+  gdansk_poland: [
+    [["9:00 AM","🏛️","Long Market (Długi Targ)","The Neptune Fountain and merchant townhouses.","Gdansk","Free","culture"],
+     ["1:00 PM","🏗️","Gdańsk Crane","Medieval Europe's largest port crane.","Gdansk","Ticketed","culture"],
+     ["5:00 PM","⛪","St. Mary's Basilica","One of the world's largest brick churches.","Gdansk","Free","temple"]],
+    [["9:00 AM","⚓","Westerplatte","Where WWII began on 1 September 1939.","Gdansk","Free","culture"],
+     ["1:00 PM","🏛️","European Solidarity Centre","The shipyard birthplace of the Solidarity movement.","Gdansk","Ticketed","culture"],
+     ["5:00 PM","🟡","Amber Museum","Gdansk's Baltic amber trade, ancient to modern.","Gdansk","Ticketed","craft"]],
+    [["9:00 AM","🏖️","Sopot pier","Europe's longest wooden pier, a short ride away.","Sopot","Free","beach"],
+     ["1:00 PM","🐟","Fish market lunch","Baltic herring and smoked fish.","Gdansk","$$","food"],
+     ["5:00 PM","🍻","Mariacka Street","Amber shops down a cobbled lane.","Gdansk","Free","craft"]]
+  ],
+  lviv_ukraine: [
+    [["9:00 AM","🏛️","Rynok Square","A UNESCO old-town square of merchant houses.","Lviv","Free","culture"],
+     ["1:00 PM","🎭","Lviv Opera House","One of Europe's grandest opera buildings.","Lviv","Ticketed","culture"],
+     ["5:00 PM","☕","Lviv coffee culture","The self-declared coffee capital of Ukraine.","Lviv","$","cafe"]],
+    [["9:00 AM","🏰","High Castle Hill","Panoramic views over the old town's rooftops.","Lviv","Free","view"],
+     ["1:00 PM","⛪","Lychakiv Cemetery","An open-air museum of Galician history.","Lviv","Ticketed","culture"],
+     ["5:00 PM","🍫","Lviv Chocolate Factory","A local institution for dessert.","Lviv","$","food"]],
+    [["9:00 AM","🕍","Armenian Cathedral Quarter","Lviv's multicultural old streets.","Lviv","Free","culture"],
+     ["1:00 PM","🧺","Lviv craft workshops","Ceramics and folk-art studios.","Lviv","Free","craft"],
+     ["5:00 PM","🍢","Galician dinner","Varenyky and Lviv's hearty regional cooking.","Lviv","$","food"]]
+  ],
+  boston_united_states: [
+    [["9:00 AM","🏛️","Freedom Trail","A 2.5-mile walk through the American Revolution.","Boston","Free","culture"],
+     ["1:00 PM","🧺","Quincy Market","Faneuil Hall's historic food hall.","Boston","$$","food"],
+     ["5:00 PM","⚾","Fenway Park tour","Baseball's oldest active ballpark.","Boston","Ticketed","culture"]],
+    [["9:00 AM","🎓","Harvard Yard","America's oldest university, across the river.","Cambridge","Free","culture"],
+     ["1:00 PM","🔬","MIT campus & museum","Innovation on the Charles River.","Cambridge","Free","culture"],
+     ["5:00 PM","🌊","Charles River Esplanade","Sailboats and skyline along the river.","Boston","Free","river"]],
+    [["9:00 AM","🖼️","Museum of Fine Arts","One of America's great encyclopedic museums.","Boston","Ticketed","culture"],
+     ["1:00 PM","🛍️","Newbury Street","Boston's tree-lined shopping street.","Boston","Free","city"],
+     ["5:00 PM","🦞","North End lobster dinner","Boston's Italian quarter and New England seafood.","Boston","$$","food"]]
+  ],
+  seattle_united_states: [
+    [["9:00 AM","🧺","Pike Place Market","Flying fish, flowers and the original Starbucks.","Seattle","Free","market"],
+     ["1:00 PM","🚀","Space Needle","The 1962 World's Fair icon and city views.","Seattle","Ticketed","view"],
+     ["5:00 PM","🎨","Chihuly Garden and Glass","Dale Chihuly's glass art beside the Needle.","Seattle","Ticketed","culture"]],
+    [["9:00 AM","🏛️","Pioneer Square","Seattle's original downtown, underground tour included.","Seattle","Ticketed","culture"],
+     ["1:00 PM","🎸","Museum of Pop Culture","Grunge, sci-fi and music history.","Seattle","Ticketed","culture"],
+     ["5:00 PM","⛴️","Bainbridge Island ferry","A skyline view from the water.","Seattle","$$","water"]],
+    [["9:00 AM","☕","Capitol Hill cafés","Seattle's coffee culture at its roots.","Seattle","$","cafe"],
+     ["1:00 PM","🌳","Discovery Park","Cliffside trails over Puget Sound.","Seattle","Free","nature"],
+     ["5:00 PM","🦀","Fisherman's Terminal dinner","Fresh Pacific Northwest seafood.","Seattle","$$","food"]]
+  ],
+  miami_united_states: [
+    [["9:00 AM","🏖️","South Beach","Art Deco hotels and the Atlantic.","Miami Beach","Free","beach"],
+     ["1:00 PM","🎨","Art Deco Historic District walk","Ocean Drive's pastel facades.","Miami Beach","Free","culture"],
+     ["5:00 PM","🎨","Wynwood Walls","Block after block of huge street murals.","Wynwood","Free","culture"]],
+    [["9:00 AM","🌴","Vizcaya Museum & Gardens","An Italian Renaissance villa on Biscayne Bay.","Miami","Ticketed","culture"],
+     ["1:00 PM","🎵","Little Havana","Cuban coffee, cigars and Calle Ocho.","Little Havana","Free","culture"],
+     ["5:00 PM","🌅","Bayside Marketplace sunset","Waterfront shops and boat views.","Miami","Free","city"]],
+    [["9:00 AM","🐊","Everglades day trip","Airboat rides through the river of grass.","Everglades","Ticketed","nature"],
+     ["1:00 PM","🦩","Miami Seaquarium","Marine life on Virginia Key.","Miami","Ticketed","nature"],
+     ["6:00 PM","🍹","Ocean Drive nightlife","Miami's neon-lit beachfront after dark.","Miami Beach","$$","food"]]
+  ],
+  san_diego_united_states: [
+    [["9:00 AM","🌳","Balboa Park","Museums, gardens and Spanish Revival architecture.","San Diego","Free","culture"],
+     ["1:00 PM","🐼","San Diego Zoo","One of the world's great zoos, inside Balboa Park.","San Diego","Ticketed","nature"],
+     ["5:00 PM","🛍️","Gaslamp Quarter","Victorian-era downtown nightlife district.","San Diego","Free","city"]],
+    [["9:00 AM","🛳️","USS Midway Museum","A WWII-era aircraft carrier on the bay.","San Diego","Ticketed","culture"],
+     ["1:00 PM","⛵","Seaport Village","Waterfront shops along the harbor.","San Diego","Free","water"],
+     ["5:00 PM","🌅","Sunset Cliffs","Dramatic Pacific cliffs at golden hour.","San Diego","Free","view"]],
+    [["9:00 AM","🌊","La Jolla Cove","Sea lions and snorkeling in clear water.","La Jolla","Free","beach"],
+     ["1:00 PM","🏛️","Cabrillo National Monument","Lighthouse views over the Pacific entrance.","San Diego","Ticketed","view"],
+     ["5:00 PM","🌮","Old Town San Diego","California's birthplace and its Mexican food.","San Diego","$$","food"]]
+  ],
+  honolulu_united_states: [
+    [["7:00 AM","🌅","Diamond Head sunrise hike","A crater-rim trail over Waikiki.","Honolulu","Ticketed","sunrise"],
+     ["1:00 PM","🏖️","Waikiki Beach","The classic Hawaiian beach and surf lessons.","Waikiki","Free","beach"],
+     ["5:00 PM","👑","Iolani Palace","The only royal palace on US soil.","Honolulu","Ticketed","culture"]],
+    [["8:00 AM","⚓","Pearl Harbor & USS Arizona","The memorial over the sunken battleship.","Pearl Harbor","Ticketed","culture"],
+     ["1:00 PM","🌺","Honolulu Museum of Art","Hawaiian and Pacific art collections.","Honolulu","Ticketed","culture"],
+     ["5:00 PM","🌊","Ala Moana Beach Park","A calm lagoon-like local favorite.","Honolulu","Free","beach"]],
+    [["7:00 AM","🐢","Hanauma Bay snorkel","A volcanic crater bay full of sea turtles.","Hanauma Bay","Ticketed","beach"],
+     ["1:00 PM","🌋","Koko Head Crater Trail","A steep climb for sweeping ocean views.","Honolulu","Free","mountain"],
+     ["6:00 PM","🌺","Luau & poke dinner","Hawaiian dance, music and poke bowls.","Honolulu","$$","food"]]
+  ],
+  santo_domingo_dominican_republic: [
+    [["9:00 AM","🏛️","Zona Colonial","The Americas' first cobblestone streets, UNESCO-listed.","Santo Domingo","Free","culture"],
+     ["1:00 PM","⛪","Catedral Primada de América","The New World's first cathedral.","Santo Domingo","Free","temple"],
+     ["5:00 PM","🌊","Malecón seafront","Santo Domingo's oceanfront promenade.","Santo Domingo","Free","city"]],
+    [["9:00 AM","🏰","Fortaleza Ozama","The Americas' oldest colonial military structure.","Santo Domingo","Ticketed","ruins"],
+     ["1:00 PM","🧺","Mercado Modelo","Handicrafts and Dominican souvenirs.","Santo Domingo","Free","market"],
+     ["5:00 PM","🎶","Merengue & bachata night","Live Dominican music and dancing.","Santo Domingo","$$","food"]],
+    [["9:00 AM","🏖️","Boca Chica beach","A calm reef-protected beach day trip.","Boca Chica","Free","beach"],
+     ["1:00 PM","🦀","Seafood lunch by the water","Fresh Caribbean catch.","Boca Chica","$$","food"],
+     ["5:00 PM","🏛️","Alcázar de Colón","The viceroy's palace of Diego Columbus.","Santo Domingo","Ticketed","culture"]]
+  ],
+  san_juan_puerto_rico: [
+    [["9:00 AM","🏰","Castillo San Felipe del Morro","A 16th-century fort guarding the harbor.","Old San Juan","Ticketed","ruins"],
+     ["1:00 PM","🎨","Old San Juan streets","Pastel colonial buildings and blue cobblestones.","Old San Juan","Free","culture"],
+     ["5:00 PM","🏖️","Condado Beach","Golden sand minutes from the old city.","Condado","Free","beach"]],
+    [["9:00 AM","🏰","Castillo San Cristóbal","The largest fortification built by Spain in the Americas.","Old San Juan","Ticketed","ruins"],
+     ["1:00 PM","⛪","San Juan Cathedral","Resting place of Ponce de León.","Old San Juan","Free","temple"],
+     ["5:00 PM","🍹","La Placita de Santurce","Local food and live salsa at night.","San Juan","$$","food"]],
+    [["8:00 AM","🌳","El Yunque rainforest","The US's only tropical rainforest, waterfalls and trails.","El Yunque","Ticketed","nature"],
+     ["1:00 PM","🌊","Luquillo Beach","Kiosks of fried Puerto Rican snacks by the sea.","Luquillo","Free","beach"],
+     ["6:00 PM","✨","Bioluminescent bay","Glowing kayak tour in Fajardo's lagoon.","Fajardo","Ticketed","water"]]
+  ],
+  rotorua_new_zealand: [
+    [["9:00 AM","🌋","Te Puia geothermal park","Geysers, mud pools and Māori cultural performances.","Rotorua","Ticketed","culture"],
+     ["1:00 PM","🌿","Whakarewarewa Forest","The Redwoods treewalk above the forest floor.","Rotorua","Ticketed","nature"],
+     ["5:00 PM","♨️","Polynesian Spa","Geothermal hot pools on the lakefront.","Rotorua","Ticketed","wellness"]],
+    [["9:00 AM","🎨","Wai-O-Tapu Thermal Wonderland","Champagne Pool and the Lady Knox Geyser.","Wai-O-Tapu","Ticketed","nature"],
+     ["1:00 PM","🛶","Lake Rotorua","Boat trips and a black swan-filled lakefront.","Rotorua","Free","water"],
+     ["5:00 PM","🍽️","Māori hangi feast","A traditional earth-oven dinner and concert.","Rotorua","Ticketed","food"]],
+    [["9:00 AM","🚵","Redwoods mountain biking","World-renowned trails through the forest.","Rotorua","Ticketed","mountain"],
+     ["1:00 PM","🏛️","Rotorua Museum","The historic Bath House building's story.","Rotorua","Ticketed","culture"],
+     ["5:00 PM","♨️","Kuirau Park","Free public geothermal pools and craters.","Rotorua","Free","nature"]]
+  ],
+  milan_italy: [
+    [["9:00 AM","⛪","Duomo di Milano","Climb the rooftop among Gothic spires.","Milan","Ticketed","temple"],
+     ["1:00 PM","🛍️","Galleria Vittorio Emanuele II","Europe's oldest shopping arcade.","Milan","Free","city"],
+     ["5:00 PM","🍷","Navigli canal district","Aperitivo along Milan's old canals.","Navigli","$$","food"]],
+    [["9:00 AM","🖼️","The Last Supper","Da Vinci's mural — book weeks ahead.","Milan","Ticketed","culture"],
+     ["1:00 PM","🏰","Sforza Castle","The Sforza dukes' fortress and museums.","Milan","Free","culture"],
+     ["5:00 PM","🎭","Teatro alla Scala","One of opera's most famous stages.","Milan","Ticketed","culture"]],
+    [["9:00 AM","🎨","Brera district","Milan's bohemian art quarter.","Brera","Free","culture"],
+     ["1:00 PM","🛍️","Quadrilatero della Moda","The fashion capital's designer streets.","Milan","Free","city"],
+     ["5:00 PM","🍝","Risotto alla Milanese dinner","Milan's saffron-gold signature dish.","Milan","$$","food"]]
+  ],
+  malm_sweden: [
+    [["9:00 AM","🏰","Malmöhus Castle","Scandinavia's oldest preserved Renaissance castle.","Malmo","Ticketed","culture"],
+     ["1:00 PM","🌉","Öresund Bridge view","The bridge to Copenhagen across the strait.","Malmo","Free","view"],
+     ["5:00 PM","🏙️","Turning Torso","Sweden's tallest building, a twisting skyscraper.","Malmo","Free","view"]],
+    [["9:00 AM","🧺","Möllevångstorget Market","A multicultural square of food stalls.","Malmo","Free","market"],
+     ["1:00 PM","🌳","Kungsparken","Malmö's oldest public park.","Malmo","Free","nature"],
+     ["5:00 PM","☕","Lilla Torg cafés","Cobbled square cafés in the old town.","Malmo","$$","cafe"]],
+    [["9:00 AM","🚲","Cycle to Ribersborg","Beach and the Kallbadhus cold-bath pier.","Malmo","Free","beach"],
+     ["1:00 PM","🏛️","Malmö Konsthall","One of Europe's largest art halls without a permanent collection.","Malmo","Free","culture"],
+     ["5:00 PM","🍽️","Malmö food hall","Saluhall dining in a converted market.","Malmo","$$","food"]]
+  ],
+  trondheim_norway: [
+    [["9:00 AM","⛪","Nidaros Cathedral","Norway's national sanctuary, coronation church of kings.","Trondheim","Ticketed","temple"],
+     ["1:00 PM","🌈","Gamle Bybro","The colorful old town bridge over the Nidelva.","Trondheim","Free","river"],
+     ["5:00 PM","🏘️","Bakklandet","Wooden riverside houses turned cafés.","Trondheim","Free","village"]],
+    [["9:00 AM","🏰","Kristiansten Fortress","Hilltop views over the whole city.","Trondheim","Free","view"],
+     ["1:00 PM","🏛️","NTNU Science Museum","Norway's tech and science heritage.","Trondheim","Ticketed","culture"],
+     ["5:00 PM","🐟","Trondheim fish market","Fresh Norwegian seafood by the harbor.","Trondheim","$$","food"]],
+    [["9:00 AM","🛶","Munkholmen island","A ferry to a former monastery-prison-fort island.","Trondheim","Ticketed","culture"],
+     ["1:00 PM","🌲","Bymarka forest","Trails and lakes just outside the city.","Trondheim","Free","nature"],
+     ["5:00 PM","🍻","Solsiden waterfront dining","Converted shipyard, now restaurants and bars.","Trondheim","$$","food"]]
+  ],
+  ankara_turkey: [
+    [["9:00 AM","🏛️","Anıtkabir","Atatürk's monumental mausoleum.","Ankara","Free","culture"],
+     ["1:00 PM","🏛️","Museum of Anatolian Civilizations","Hittite, Phrygian and Roman treasures.","Ankara","Ticketed","culture"],
+     ["5:00 PM","🏰","Ankara Castle","The old citadel hill over the city.","Ankara","Free","view"]],
+    [["9:00 AM","🧺","Hamamönü","Restored Ottoman houses turned cafés.","Ankara","Free","village"],
+     ["1:00 PM","🕍","Kocatepe Mosque","Turkey's largest mosque, neo-classical style.","Ankara","Free","temple"],
+     ["5:00 PM","🍽️","Kızılay district dinner","Central Ankara's restaurant strip.","Ankara","$$","food"]],
+    [["9:00 AM","🏛️","Temple of Augustus","Roman ruins beside the old citadel.","Ankara","Free","ruins"],
+     ["1:00 PM","🧶","Ulus bazaar streets","Old-town shopping and antiques.","Ankara","Free","market"],
+     ["5:00 PM","☕","Turkish tea garden","An afternoon of çay, Ankara-style.","Ankara","$","cafe"]]
+  ],
+  skopje_north_macedonia: [
+    [["9:00 AM","🧺","Old Bazaar","The Balkans' largest bazaar outside Istanbul.","Skopje","Free","market"],
+     ["1:00 PM","🌉","Stone Bridge","The Ottoman bridge linking old and new Skopje.","Skopje","Free","culture"],
+     ["5:00 PM","🏰","Skopje Fortress (Kale)","Hilltop ruins over the Vardar River.","Skopje","Free","ruins"]],
+    [["9:00 AM","🏛️","Macedonia Square","Statues, fountains and the city's grand center.","Skopje","Free","city"],
+     ["1:00 PM","🕍","Mustafa Pasha Mosque","A 15th-century Ottoman mosque on the hill.","Skopje","Free","temple"],
+     ["5:00 PM","🛍️","Skopje memorial house","The Mother Teresa memorial museum.","Skopje","Ticketed","culture"]],
+    [["9:00 AM","🏞️","Matka Canyon","Boat through a dramatic gorge with a hidden cave.","Matka","Ticketed","nature"],
+     ["1:00 PM","🛶","Matka Lake kayaking","Paddle beneath cliffside monasteries.","Matka","Ticketed","water"],
+     ["5:00 PM","🍢","Skopje grill dinner","Macedonian kebabs and ajvar.","Skopje","$","food"]]
+  ],
+  podgorica_montenegro: [
+    [["9:00 AM","🌉","Millennium Bridge","Podgorica's striking modern landmark.","Podgorica","Free","view"],
+     ["1:00 PM","🏛️","Old Town Podgorica","Quiet remnants of the Ottoman-era town.","Podgorica","Free","culture"],
+     ["5:00 PM","🌳","King's Park","Riverside green space in the city center.","Podgorica","Free","nature"]],
+    [["8:00 AM","🦅","Lake Skadar","The Balkans' largest lake, boat trips and pelicans.","Skadar Lake","Ticketed","nature"],
+     ["1:00 PM","🏘️","Virpazar village","A lakeside village gateway to Skadar.","Virpazar","Free","village"],
+     ["6:00 PM","🍷","Montenegrin wine tasting","Vranac wine from the lake's vineyards.","Podgorica","$$","food"]],
+    [["9:00 AM","⛪","Cathedral of the Resurrection of Christ","Podgorica's grand modern Orthodox cathedral.","Podgorica","Free","temple"],
+     ["1:00 PM","🧺","Podgorica city market","Local produce and Montenegrin cheeses.","Podgorica","Free","market"],
+     ["5:00 PM","🍽️","Njeguši ham & cheese dinner","Mountain specialties from the Montenegrin highlands.","Podgorica","$$","food"]]
+  ],
+};
+
+/* ══════════════════════════════════════════════
+   Batch 3 — rest of the next-tier cities.
+   ══════════════════════════════════════════════ */
+const WORLD_ITINERARIES_3 = {
+  odessa_ukraine: [
+    [["9:00 AM","🪜","Potemkin Stairs","The famous 192-step staircase up from the port.","Odessa","Free","view"],
+     ["1:00 PM","🛍️","Deribasivska Street","Odessa's lively pedestrian promenade.","Odessa","Free","city"],
+     ["5:00 PM","🎭","Odessa Opera House","One of the world's most beautiful opera houses.","Odessa","Ticketed","culture"]],
+    [["9:00 AM","🧺","Privoz Market","Odessa's bustling century-old food bazaar.","Odessa","Free","market"],
+     ["1:00 PM","🏛️","Odessa Archaeological Museum","Black Sea antiquities and Greek colony finds.","Odessa","Ticketed","culture"],
+     ["5:00 PM","🏖️","Arcadia Beach","Odessa's seaside strip of bars and sand.","Odessa","Free","beach"]],
+    [["9:00 AM","🕳️","Odessa Catacombs","The world's largest network of underground tunnels.","Odessa","Ticketed","culture"],
+     ["1:00 PM","⛪","Transfiguration Cathedral","Odessa's grand rebuilt Orthodox cathedral.","Odessa","Free","temple"],
+     ["5:00 PM","🦐","Black Sea seafood dinner","Odessa's port-city seafood tradition.","Odessa","$$","food"]]
+  ],
+  kaunas_lithuania: [
+    [["9:00 AM","🏰","Kaunas Castle","One of Lithuania's oldest stone castles.","Kaunas","Free","ruins"],
+     ["1:00 PM","🏛️","Town Hall Square","Kaunas's white town hall, nicknamed the White Swan.","Kaunas","Free","culture"],
+     ["5:00 PM","⛪","Vytautas the Great Church","A red-brick Gothic landmark.","Kaunas","Free","temple"]],
+    [["9:00 AM","🎨","M. K. Čiurlionis Museum","Lithuania's great Symbolist painter-composer.","Kaunas","Ticketed","culture"],
+     ["1:00 PM","🌳","Ąžuolynas Park","One of Europe's largest oak parks.","Kaunas","Free","nature"],
+     ["5:00 PM","🍽️","Laisvės alėja dinner","Kaunas' kilometre-long pedestrian boulevard.","Kaunas","$$","food"]],
+    [["9:00 AM","⛪","Pažaislis Monastery","Lithuania's finest Italian Baroque complex, by a lake.","Kaunas","Ticketed","culture"],
+     ["1:00 PM","🌊","Kaunas Reservoir","A lakeside walk or boat ride.","Kaunas","Free","water"],
+     ["5:00 PM","🍻","Kaunas craft beer","Lithuania's growing brewing scene.","Kaunas","$$","food"]]
+  ],
+  chisinau_moldova: [
+    [["9:00 AM","🏛️","Triumphal Arch","Chisinau's 19th-century centerpiece monument.","Chisinau","Free","culture"],
+     ["1:00 PM","🌳","Stephen the Great Park","The city's central park and statue.","Chisinau","Free","nature"],
+     ["5:00 PM","⛪","Nativity Cathedral","Chisinau's main Orthodox cathedral.","Chisinau","Free","temple"]],
+    [["9:00 AM","🍷","Cricova wine cellars","One of the world's largest underground wine cities.","Cricova","Ticketed","food"],
+     ["1:00 PM","🍷","Mileștii Mici","A record-holding wine cellar of over 200km of tunnels.","Mileștii Mici","Ticketed","food"],
+     ["5:00 PM","🍽️","Moldovan wine dinner","Local wine paired with regional dishes.","Chisinau","$$","food"]],
+    [["9:00 AM","🧺","Chisinau Central Market","Moldovan produce, cheeses and honey.","Chisinau","Free","market"],
+     ["1:00 PM","🏛️","National Museum of History","Moldova's story from antiquity to independence.","Chisinau","Ticketed","culture"],
+     ["5:00 PM","🌳","Valea Morilor Park","A lakeside park for an evening stroll.","Chisinau","Free","nature"]]
+  ],
+  maastricht_netherlands: [
+    [["9:00 AM","🏛️","Vrijthof Square","Maastricht's grand main square and basilica.","Maastricht","Free","city"],
+     ["1:00 PM","⛪","Basilica of Saint Servatius","The Netherlands' oldest pilgrimage church.","Maastricht","Free","temple"],
+     ["5:00 PM","📚","Boekhandel Dominicanen","A Gothic church turned stunning bookshop.","Maastricht","Free","culture"]],
+    [["9:00 AM","🕳️","Sint Pietersberg caves","Marl tunnels carved since Roman times.","Maastricht","Ticketed","culture"],
+     ["1:00 PM","🎨","Bonnefanten Museum","Old masters and contemporary art.","Maastricht","Ticketed","culture"],
+     ["5:00 PM","🌉","Maas riverside","Sint Servaasbrug, the city's oldest bridge.","Maastricht","Free","river"]],
+    [["9:00 AM","🧺","Maastricht markets","Vrijthof's Wednesday and Friday market stalls.","Maastricht","Free","market"],
+     ["1:00 PM","🏛️","Fort Sint Pieter","A hilltop 18th-century fortress.","Maastricht","Ticketed","view"],
+     ["5:00 PM","🍽️","Limburg specialties dinner","Vlaai pie and regional Limburg cooking.","Maastricht","$$","food"]]
+  ],
+  freiburg_germany: [
+    [["9:00 AM","⛪","Freiburg Minster","A Gothic cathedral with one of Europe's finest towers.","Freiburg","Free","temple"],
+     ["1:00 PM","🧺","Münstermarkt","The cathedral-square farmers market.","Freiburg","Free","market"],
+     ["5:00 PM","🏘️","Schlossberg","A forested hill with cable car and city views.","Freiburg","Ticketed","view"]],
+    [["9:00 AM","💧","Bächle canals","The Black Forest's tiny medieval water channels.","Freiburg","Free","city"],
+     ["1:00 PM","🍻","Augustinerplatz","Freiburg's lively student square.","Freiburg","$$","food"],
+     ["5:00 PM","🌲","Black Forest day trip","Trails into Germany's storied forest.","Black Forest","Free","nature"]],
+    [["9:00 AM","🏛️","Augustinermuseum","Medieval art in a former monastery.","Freiburg","Ticketed","culture"],
+     ["1:00 PM","🍇","Kaiser-Joseph-Straße","Freiburg's main shopping street.","Freiburg","Free","city"],
+     ["5:00 PM","🍷","Baden wine tasting","Regional wines from the sunny Rhine valley.","Freiburg","$$","food"]]
+  ],
+  annecy_france: [
+    [["9:00 AM","🏰","Palais de l'Isle","A 12th-century island fortress in the canal.","Annecy","Ticketed","culture"],
+     ["1:00 PM","🛶","Lake Annecy","One of Europe's cleanest alpine lakes.","Annecy","Free","water"],
+     ["5:00 PM","🏘️","Old Town canals","Flower-lined canal walks in the vieille ville.","Annecy","Free","village"]],
+    [["9:00 AM","⛰️","Semnoz mountain","Paragliding views over the lake and Mont Blanc.","Annecy","Ticketed","mountain"],
+     ["1:00 PM","🚴","Lakeside cycle path","A scenic ride around the water's edge.","Annecy","Free","nature"],
+     ["5:00 PM","🧀","Savoyard dinner","Fondue and tartiflette, alpine specialties.","Annecy","$$","food"]],
+    [["9:00 AM","⛪","Château d'Annecy","The Counts of Geneva's hilltop castle museum.","Annecy","Ticketed","culture"],
+     ["1:00 PM","🧺","Saturday market","Annecy's famous farmers market.","Annecy","Free","market"],
+     ["5:00 PM","🛶","Swim at Plage d'Annecy","A lakeside beach in town.","Annecy","Free","beach"]]
+  ],
+  nantes_france: [
+    [["9:00 AM","🐘","Les Machines de l'île","Giant mechanical elephant and fantastical creatures.","Nantes","Ticketed","culture"],
+     ["1:00 PM","🏰","Château des ducs de Bretagne","The dukes of Brittany's moated castle.","Nantes","Ticketed","culture"],
+     ["5:00 PM","🛍️","Passage Pommeraye","A 19th-century glass-roofed shopping arcade.","Nantes","Free","city"]],
+    [["9:00 AM","⛪","Nantes Cathedral","Gothic spires over the old town.","Nantes","Free","temple"],
+     ["1:00 PM","🎨","Île de Nantes art walk","Industrial docks turned outdoor art space.","Nantes","Free","culture"],
+     ["5:00 PM","🦪","Loire seafood dinner","Brittany oysters and Muscadet wine.","Nantes","$$","food"]],
+    [["9:00 AM","🌳","Jardin des Plantes","A lush 19th-century botanical garden.","Nantes","Free","nature"],
+     ["1:00 PM","🏛️","Musée d'Arts de Nantes","A grand fine-arts collection.","Nantes","Ticketed","culture"],
+     ["5:00 PM","🌉","Loire riverbanks","Sunset along the wide Loire river.","Nantes","Free","river"]]
+  ],
+  bern_switzerland: [
+    [["9:00 AM","🕰️","Zytglogge","Bern's medieval astronomical clock tower.","Bern","Free","culture"],
+     ["1:00 PM","🐻","Bear Park (BärenPark)","Bern's namesake bears along the river.","Bern","Free","nature"],
+     ["5:00 PM","🏛️","Federal Palace","The Swiss parliament building and terrace.","Bern","Free","culture"]],
+    [["9:00 AM","🏘️","Old Town arcades","UNESCO-listed sandstone arcades, 6km of them.","Bern","Free","culture"],
+     ["1:00 PM","⛪","Bern Minster","Switzerland's tallest cathedral, climb the tower.","Bern","Ticketed","temple"],
+     ["5:00 PM","🌊","Aare river swim","Locals float the river through the city in summer.","Bern","Free","river"]],
+    [["9:00 AM","🎨","Zentrum Paul Klee","A museum devoted to the Swiss-German painter.","Bern","Ticketed","culture"],
+     ["1:00 PM","🧺","Bärenplatz market","A historic square market.","Bern","Free","market"],
+     ["5:00 PM","🧀","Swiss fondue dinner","Classic Bernese comfort food.","Bern","$$","food"]]
+  ],
+  palermo_italy: [
+    [["9:00 AM","⛪","Palermo Cathedral","A blend of Norman, Arab and Gothic styles.","Palermo","Free","temple"],
+     ["1:00 PM","🧺","Ballarò Market","Sicily's loudest, most colorful street market.","Palermo","Free","market"],
+     ["5:00 PM","🏰","Norman Palace","The Sicilian kings' palace and Palatine Chapel.","Palermo","Ticketed","culture"]],
+    [["9:00 AM","💀","Capuchin Catacombs","Centuries of mummified Palermitans.","Palermo","Ticketed","culture"],
+     ["1:00 PM","🍊","Vucciria Market","Palermo's oldest market, alive after dark too.","Palermo","Free","market"],
+     ["5:00 PM","🏖️","Mondello Beach","A Belle Époque beach minutes from the center.","Mondello","Free","beach"]],
+    [["9:00 AM","⛪","Monreale Cathedral","Golden Byzantine mosaics above the city.","Monreale","Ticketed","temple"],
+     ["1:00 PM","🍕","Street-food crawl","Arancine, panelle and sfincione.","Palermo","$","food"],
+     ["5:00 PM","🎭","Teatro Massimo","One of Europe's largest opera houses.","Palermo","Ticketed","culture"]]
+  ],
+  catania_italy: [
+    [["9:00 AM","🌋","Mount Etna","Europe's tallest active volcano, hike the craters.","Etna","Ticketed","mountain"],
+     ["1:00 PM","🏛️","Piazza del Duomo","The elephant fountain at Catania's heart.","Catania","Free","city"],
+     ["5:00 PM","🐟","La Pescheria fish market","A theatrical morning fish market.","Catania","Free","market"]],
+    [["9:00 AM","🏛️","Roman Amphitheatre","An ancient arena tucked into the old town.","Catania","Ticketed","ruins"],
+     ["1:00 PM","🛍️","Via Etnea","Catania's main shopping boulevard, volcano in view.","Catania","Free","city"],
+     ["5:00 PM","🍋","Sicilian granita & brioche","Catania's iconic breakfast treat, any time of day.","Catania","$","food"]],
+    [["8:00 AM","🏖️","Taormina day trip","A cliffside town with a Greek theatre over the sea.","Taormina","Ticketed","view"],
+     ["1:00 PM","🏛️","Greek Theatre of Taormina","Ancient stage framed by Etna and the sea.","Taormina","Ticketed","ruins"],
+     ["6:00 PM","🍝","Sicilian seafood dinner","Pasta alla Norma and fresh catch.","Catania","$$","food"]]
+  ],
+  rabat_morocco: [
+    [["9:00 AM","🗼","Hassan Tower","The unfinished minaret of a 12th-century mosque.","Rabat","Free","ruins"],
+     ["1:00 PM","🏰","Kasbah of the Udayas","Blue-and-white lanes above the Atlantic.","Rabat","Free","village"],
+     ["5:00 PM","🌊","Bou Regreg riverside","Sunset over the river to Salé.","Rabat","Free","river"]],
+    [["9:00 AM","👑","Royal Palace (Dar al-Makhzen)","The exterior of the king's official residence.","Rabat","Free","culture"],
+     ["1:00 PM","🏛️","Chellah Necropolis","Roman and Islamic ruins in a walled garden.","Rabat","Ticketed","ruins"],
+     ["5:00 PM","🧺","Medina souks","Rabat's walled old-town market streets.","Rabat","Free","market"]],
+    [["9:00 AM","🎨","Mohammed VI Museum of Modern Art","Morocco's leading modern art collection.","Rabat","Ticketed","culture"],
+     ["1:00 PM","🍵","Mint tea & pastry café","A Moroccan café ritual.","Rabat","$","cafe"],
+     ["5:00 PM","🍽️","Tagine dinner","Slow-cooked Moroccan classics.","Rabat","$$","food"]]
+  ],
+  amman_jordan: [
+    [["9:00 AM","🏛️","Amman Citadel","Roman, Byzantine and Umayyad ruins on the hilltop.","Amman","Ticketed","ruins"],
+     ["1:00 PM","🏛️","Roman Theatre","A 6,000-seat amphitheatre still in use.","Amman","Ticketed","ruins"],
+     ["5:00 PM","🌈","Rainbow Street","Amman's café and gallery strip.","Amman","Free","cafe"]],
+    [["9:00 AM","🧺","Souk Jara","A weekend market of crafts and antiques.","Amman","Free","market"],
+     ["1:00 PM","🕍","King Abdullah I Mosque","Amman's grand blue-domed mosque.","Amman","Ticketed","temple"],
+     ["5:00 PM","🍽️","Mansaf dinner","Jordan's national lamb-and-yogurt dish.","Amman","$$","food"]],
+    [["7:00 AM","🏜️","Petra day trip","The rose-red carved city, Jordan's icon.","Petra","Ticketed","ruins"],
+     ["2:00 PM","🏛️","Treasury & Siq walk","The dramatic canyon entrance to Petra.","Petra","Ticketed","desert"],
+     ["6:00 PM","🍵","Bedouin tea stop","Tea with Petra's local guides.","Petra","$","cafe"]]
+  ],
+  astana_kazakhstan: [
+    [["9:00 AM","🌳","Bayterek Tower","The golden-egg-topped symbol of modern Astana.","Astana","Ticketed","view"],
+     ["1:00 PM","🎪","Khan Shatyr","A giant transparent tent with a beach inside.","Astana","Ticketed","culture"],
+     ["5:00 PM","🕍","Hazrat Sultan Mosque","Central Asia's largest mosque.","Astana","Free","temple"]],
+    [["9:00 AM","🏛️","National Museum of Kazakhstan","Kazakh history from the steppe to space.","Astana","Ticketed","culture"],
+     ["1:00 PM","🌐","Nur-Astana Mosque","An Astana landmark beside the river.","Astana","Free","temple"],
+     ["5:00 PM","🌉","Ishim riverside","Astana's futuristic skyline along the water.","Astana","Free","river"]],
+    [["9:00 AM","🎨","Palace of Peace and Reconciliation","Norman Foster's glass pyramid.","Astana","Ticketed","culture"],
+     ["1:00 PM","🧺","Artyom market","Local crafts and Kazakh souvenirs.","Astana","Free","market"],
+     ["5:00 PM","🍽️","Kazakh steppe cuisine","Beshbarmak and horse-meat specialties.","Astana","$$","food"]]
+  ],
+  bishkek_kyrgyzstan: [
+    [["9:00 AM","🏛️","Ala-Too Square","Bishkek's grand central square.","Bishkek","Free","city"],
+     ["1:00 PM","🧺","Osh Bazaar","Kyrgyzstan's biggest, liveliest bazaar.","Bishkek","Free","market"],
+     ["5:00 PM","🏛️","State History Museum","Soviet and Kyrgyz nomadic history.","Bishkek","Ticketed","culture"]],
+    [["8:00 AM","⛰️","Ala Archa National Park","Snow-capped peaks 40 minutes from the city.","Ala Archa","Ticketed","mountain"],
+     ["1:00 PM","🥾","Alpine trail hike","Glacial valleys in the Tian Shan range.","Ala Archa","Free","nature"],
+     ["6:00 PM","🍢","Kyrgyz shashlik dinner","Grilled skewers, a Bishkek staple.","Bishkek","$","food"]],
+    [["9:00 AM","🌳","Panfilov Park","A leafy central park with a Ferris wheel.","Bishkek","Free","nature"],
+     ["1:00 PM","🧶","Kyrgyz felt-craft workshop","Traditional shyrdak felt-rug making.","Bishkek","Free","craft"],
+     ["5:00 PM","🍵","Bishkek teahouse","Kymyz and Kyrgyz tea traditions.","Bishkek","$","cafe"]]
+  ],
+  dhaka_bangladesh: [
+    [["9:00 AM","🏰","Lalbagh Fort","An unfinished 17th-century Mughal fort.","Dhaka","Ticketed","ruins"],
+     ["1:00 PM","🕍","Dhakeshwari Temple","Bangladesh's most important Hindu temple.","Dhaka","Free","temple"],
+     ["5:00 PM","🛺","Old Dhaka rickshaw ride","Rickshaw-jammed lanes of the old city.","Old Dhaka","$","city"]],
+    [["9:00 AM","🏛️","Ahsan Manzil (Pink Palace)","The Nawab of Dhaka's riverside palace.","Dhaka","Ticketed","culture"],
+     ["1:00 PM","🛶","Buriganga River boat","A wooden-boat ride past Dhaka's busy port.","Dhaka","$","river"],
+     ["5:00 PM","🧺","New Market shopping","Dhaka's classic central market.","Dhaka","Free","market"]],
+    [["9:00 AM","🕍","Star Mosque","A mosque famous for its star-mosaic tiles.","Dhaka","Free","temple"],
+     ["1:00 PM","🏛️","National Parliament House","Louis Kahn's modernist landmark.","Dhaka","Free","culture"],
+     ["5:00 PM","🍛","Biryani dinner","Dhaka's beloved Kacchi biryani.","Dhaka","$","food"]]
+  ],
+  colombo_sri_lanka: [
+    [["9:00 AM","🌊","Galle Face Green","Colombo's seaside promenade for kite-flying and snacks.","Colombo","Free","beach"],
+     ["1:00 PM","🕍","Gangaramaya Temple","A temple blending Sri Lankan, Thai and Chinese styles.","Colombo","Free","temple"],
+     ["5:00 PM","🧺","Pettah Market","Colombo's chaotic, colorful old bazaar district.","Colombo","Free","market"]],
+    [["9:00 AM","🏛️","Old Dutch Hospital","A colonial-era building turned shops and cafés.","Colombo","Free","culture"],
+     ["1:00 PM","🕍","Red Mosque (Jami Ul-Alfar)","A striking red-and-white striped mosque.","Colombo","Free","temple"],
+     ["5:00 PM","🍛","Rice and curry dinner","Sri Lanka's everyday feast.","Colombo","$","food"]],
+    [["9:00 AM","🚂","Colombo National Museum","Sri Lankan royal regalia and history.","Colombo","Ticketed","culture"],
+     ["1:00 PM","🏖️","Mount Lavinia Beach","A relaxed beach suburb south of the city.","Mount Lavinia","Free","beach"],
+     ["5:00 PM","🍤","Seafood by the ocean","Fresh catch with an Indian Ocean sunset.","Mount Lavinia","$$","food"]]
+  ],
+  manila_philippines: [
+    [["9:00 AM","🏰","Intramuros","The walled Spanish colonial old city.","Manila","Free","ruins"],
+     ["1:00 PM","🏛️","Fort Santiago","Rizal's prison cell and the old citadel.","Manila","Ticketed","ruins"],
+     ["5:00 PM","🌅","Rizal Park sunset","Manila Bay's famous sunset over the bay walk.","Manila","Free","city"]],
+    [["9:00 AM","🏛️","National Museum of the Philippines","Filipino art, history and natural science.","Manila","Free","culture"],
+     ["1:00 PM","🧺","Binondo (Chinatown)","The world's oldest Chinatown.","Manila","Free","market"],
+     ["5:00 PM","🍽️","Filipino food crawl","Adobo, sisig and halo-halo.","Manila","$","food"]],
+    [["8:00 AM","🌋","Taal Volcano day trip","An island volcano inside a lake, near Tagaytay.","Tagaytay","Ticketed","mountain"],
+     ["1:00 PM","☕","Tagaytay viewpoint café","Coffee overlooking the volcano lake.","Tagaytay","$","cafe"],
+     ["6:00 PM","🛍️","Greenbelt nightlife","Makati's upscale dining and bar district.","Manila","$$","food"]]
+  ],
+  kuching_malaysia: [
+    [["9:00 AM","🌊","Kuching Waterfront","Sarawak's riverside promenade and old shophouses.","Kuching","Free","river"],
+     ["1:00 PM","🐱","Cat statues & museum","Kuching's quirky cat-city identity.","Kuching","Free","culture"],
+     ["5:00 PM","🧺","Main Bazaar","Sarawak crafts and antiques street.","Kuching","Free","craft"]],
+    [["8:00 AM","🦧","Semenggoh Wildlife Centre","Semi-wild orangutans at a rehabilitation reserve.","Semenggoh","Ticketed","nature"],
+     ["1:00 PM","🏘️","Sarawak Cultural Village","A living museum of Borneo's indigenous tribes.","Kuching","Ticketed","culture"],
+     ["5:00 PM","🍽️","Sarawak laksa dinner","Kuching's famous noodle breakfast dish, any time.","Kuching","$","food"]],
+    [["7:00 AM","🌲","Bako National Park","Borneo rainforest meets the South China Sea.","Bako","Ticketed","nature"],
+     ["1:00 PM","🐒","Proboscis monkey trail","Wildlife trekking through mangrove and jungle.","Bako","Free","nature"],
+     ["6:00 PM","🦐","Riverside seafood dinner","Fresh Sarawak river and sea catch.","Kuching","$$","food"]]
+  ],
+  jeju_island_south_korea: [
+    [["6:00 AM","🌅","Seongsan Ilchulbong sunrise","A UNESCO tuff-cone crater rising from the sea.","Jeju","Ticketed","sunrise"],
+     ["1:00 PM","🕳️","Manjanggul Cave","One of the world's longest lava tube caves.","Jeju","Ticketed","nature"],
+     ["5:00 PM","🌊","Seopjikoji coastal walk","Cliffside trails over volcanic coastline.","Jeju","Free","view"]],
+    [["8:00 AM","⛰️","Hallasan National Park","South Korea's tallest peak and a dormant volcano.","Jeju","Ticketed","mountain"],
+     ["2:00 PM","🌊","Jeongbang Waterfall","A rare waterfall that drops straight into the ocean.","Jeju","Free","nature"],
+     ["5:00 PM","🍽️","Black pork dinner","Jeju's famous heuk-dwaeji barbecue.","Jeju","$$","food"]],
+    [["9:00 AM","🌊","Udo Island ferry","A small island of peanut fields and beaches.","Udo","Ticketed","beach"],
+     ["1:00 PM","🍦","Peanut ice cream stop","Udo's famous local treat.","Udo","$","food"],
+     ["5:00 PM","🌳","Jeju Stone Park","Volcanic basalt sculptures and folklore.","Jeju","Ticketed","culture"]]
+  ],
+  nagoya_japan: [
+    [["9:00 AM","🏯","Nagoya Castle","A reconstructed castle with golden shachihoko on the roof.","Nagoya","Ticketed","culture"],
+     ["1:00 PM","⛩️","Atsuta Shrine","One of Japan's most sacred Shinto shrines.","Nagoya","Free","temple"],
+     ["5:00 PM","🍜","Osu Shopping District","Retro arcades, temples and street food.","Osu","Free","market"]],
+    [["9:00 AM","🚗","Toyota Commemorative Museum","The birthplace story of Japan's auto industry.","Nagoya","Ticketed","culture"],
+     ["1:00 PM","🐟","Nagoya Port Aquarium","One of Japan's largest aquariums, with orcas.","Nagoya","Ticketed","nature"],
+     ["5:00 PM","🍗","Hitsumabushi dinner","Nagoya's grilled-eel rice specialty.","Nagoya","$$","food"]],
+    [["9:00 AM","🏛️","Tokugawa Art Museum","Treasures of the Tokugawa shogunate.","Nagoya","Ticketed","culture"],
+     ["1:00 PM","🌳","Nagoya Castle gardens","Ninomaru Garden's traditional landscaping.","Nagoya","Free","nature"],
+     ["5:00 PM","🍢","Sakae nightlife","Nagoya's entertainment and dining district.","Sakae","$$","food"]]
+  ],
+  fukuoka_japan: [
+    [["9:00 AM","🏯","Fukuoka Castle ruins","Stone walls and cherry trees over the bay.","Fukuoka","Free","ruins"],
+     ["1:00 PM","⛩️","Dazaifu Tenmangu","A revered shrine to the god of scholarship.","Dazaifu","Free","temple"],
+     ["5:00 PM","🍜","Hakata yatai food stalls","Fukuoka's famous riverside street-food carts.","Fukuoka","$$","food"]],
+    [["9:00 AM","🕍","Tochoji Temple","Home to one of Japan's largest wooden Buddha statues.","Fukuoka","Free","temple"],
+     ["1:00 PM","🌳","Ohori Park","A castle-moat park with a teahouse island.","Fukuoka","Free","nature"],
+     ["5:00 PM","🍲","Hakata ramen","The birthplace of tonkotsu ramen.","Fukuoka","$","food"]],
+    [["9:00 AM","🏖️","Momochi Seaside Park","Fukuoka Tower and a man-made beach.","Fukuoka","Free","beach"],
+     ["1:00 PM","🏛️","Fukuoka City Museum","The Kanko-in-shi gold seal and city history.","Fukuoka","Ticketed","culture"],
+     ["5:00 PM","🍶","Nakasu nightlife","An island entertainment district between rivers.","Fukuoka","$$","food"]]
+  ],
+  krabi_thailand: [
+    [["8:00 AM","🏖️","Railay Beach","Limestone cliffs reachable only by boat.","Railay","$$","beach"],
+     ["1:00 PM","🧗","Rock climbing at Railay","World-class cliff climbing over the sea.","Railay","Ticketed","mountain"],
+     ["5:00 PM","🌅","Phra Nang Cave Beach sunset","A sacred cave beach at golden hour.","Railay","Free","beach"]],
+    [["9:00 AM","🛕","Tiger Cave Temple","1,237 steps to a golden Buddha summit view.","Krabi","Free","temple"],
+     ["1:00 PM","💧","Emerald Pool & Blue Pool","Hidden jungle pools of vivid color.","Khao Phra Bang Khram","Ticketed","nature"],
+     ["5:00 PM","♨️","Hot springs waterfall","Natural warm cascading pools.","Krabi","Ticketed","nature"]],
+    [["8:00 AM","🛶","Four Islands tour","Island-hopping by longtail boat.","Krabi","Ticketed","water"],
+     ["1:00 PM","🏖️","Koh Poda beach time","Powder-white sand and clear water.","Koh Poda","Free","beach"],
+     ["6:00 PM","🦐","Krabi night market seafood","Grilled seafood by the river.","Krabi Town","$","food"]]
+  ],
+  koh_lanta_thailand: [
+    [["9:00 AM","🌳","Mu Ko Lanta National Park","A lighthouse and trails at the island's southern tip.","Koh Lanta","Ticketed","nature"],
+     ["1:00 PM","🏖️","Klong Dao Beach","Long sandy beach with calm, shallow water.","Koh Lanta","Free","beach"],
+     ["5:00 PM","🌅","Sunset at Bamboo Bay","A quiet cove for golden hour.","Koh Lanta","Free","beach"]],
+    [["9:00 AM","🏘️","Old Town Koh Lanta","Century-old wooden stilt houses on the harbor.","Koh Lanta","Free","village"],
+     ["1:00 PM","🤿","Snorkeling trip","Reefs around nearby Koh Rok or Koh Ha.","Koh Lanta","Ticketed","water"],
+     ["5:00 PM","🦐","Seafood by the pier","Fresh catch in the old fishing town.","Koh Lanta","$$","food"]],
+    [["8:00 AM","🛶","Four Islands speedboat tour","Hopping between Lanta's neighboring islands.","Koh Lanta","Ticketed","water"],
+     ["1:00 PM","🏖️","Kan Tiang Bay","A quieter, cliff-backed beach in the south.","Koh Lanta","Free","beach"],
+     ["6:00 PM","🍹","Beach bar sunset","Reggae bars along the western coast.","Koh Lanta","$$","food"]]
+  ],
+  washington_united_states: [
+    [["9:00 AM","🏛️","National Mall","The Capitol, Washington Monument and reflecting pools.","Washington D.C.","Free","culture"],
+     ["1:00 PM","🖼️","Smithsonian museums","Free world-class museums lining the Mall.","Washington D.C.","Free","culture"],
+     ["5:00 PM","🏛️","Lincoln Memorial","Sunset over the reflecting pool.","Washington D.C.","Free","culture"]],
+    [["9:00 AM","🏛️","U.S. Capitol","The seat of Congress, tours of the rotunda.","Washington D.C.","Free","culture"],
+     ["1:00 PM","⚪","The White House (exterior)","A walk past the President's residence.","Washington D.C.","Free","culture"],
+     ["5:00 PM","🏘️","Georgetown","Cobblestone streets and the C&O Canal.","Georgetown","Free","city"]],
+    [["9:00 AM","🌸","Tidal Basin & memorials","Jefferson and FDR memorials by the water.","Washington D.C.","Free","culture"],
+     ["1:00 PM","🐼","National Zoo","Giant pandas at the Smithsonian zoo.","Washington D.C.","Free","nature"],
+     ["5:00 PM","🍽️","Adams Morgan dinner","D.C.'s eclectic restaurant strip.","Adams Morgan","$$","food"]]
+  ],
+  christchurch_new_zealand: [
+    [["9:00 AM","🌳","Hagley Park & Botanic Gardens","Christchurch's huge central green space.","Christchurch","Free","nature"],
+     ["1:00 PM","⛪","ChristChurch Cathedral Square","The earthquake-damaged cathedral and rebuilt square.","Christchurch","Free","culture"],
+     ["5:00 PM","🛶","Avon River punting","A gentle boat glide through the city center.","Christchurch","Ticketed","river"]],
+    [["9:00 AM","🚡","Christchurch Gondola","Views over the Port Hills to the Pacific.","Christchurch","Ticketed","view"],
+     ["1:00 PM","🐧","International Antarctic Centre","Penguins and Antarctic exploration history.","Christchurch","Ticketed","nature"],
+     ["5:00 PM","🍽️","Riverside Market dinner","A covered food market by the Avon.","Christchurch","$$","food"]],
+    [["8:00 AM","🏔️","Akaroa day trip","A French-founded village in a volcanic harbour.","Akaroa","Free","village"],
+     ["1:00 PM","🐬","Hector's dolphin cruise","Swim with the world's smallest dolphins.","Akaroa","Ticketed","water"],
+     ["6:00 PM","🍷","Akaroa seafood dinner","Fresh harbour catch in a French-style village.","Akaroa","$$","food"]]
+  ],
+};
+
+if (typeof Content !== "undefined") Content.addItineraries(WORLD_ITINERARIES_3);
+
+if (typeof Content !== "undefined") Content.addItineraries(WORLD_ITINERARIES_2);
