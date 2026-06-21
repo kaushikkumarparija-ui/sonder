@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SONDER — Travel That Understands You</title>
+  <meta name="description" content="Discover travel through vibes, not destinations. SONDER learns your aesthetic, builds your Taste Graph, and turns a TikTok into a full personalized trip." />
+  <meta name="theme-color" content="#1c1c3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta property="og:title" content="SONDER — Travel That Understands You" />
+  <meta property="og:description" content="Vibe-first travel discovery. Your taste graph. Your trips." />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Perf: warm up connections to font + image CDNs before they're needed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+  <!-- Fonts: non-blocking load, trimmed to the 6 weights actually used -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
+  </noscript>
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/optimizations.css" />
+</head>
+<body>
+
+<!-- AMBIENT BACKGROUND -->
+<div class="ambient-layer" aria-hidden="true">
+  <div class="ambient-blob ambient-blob-1"></div>
+  <div class="ambient-blob ambient-blob-2"></div>
+  <div class="ambient-blob ambient-blob-3"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container" role="status" aria-live="polite"></div>
+
+<!-- SKIP CONFIRM -->
+<div class="overlay-backdrop" id="skip-backdrop" onclick="skipConfirm.close()"></div>
+<div class="confirm-dialog" id="skip-dialog">
+  <div class="confirm-box" id="skip-box"></div>
+</div>
+
+<!-- DESTINATION SHEET -->
+<div class="overlay-backdrop" id="dest-backdrop" onclick="DestinationSheet.close()"></div>
+<div class="bottom-sheet" id="dest-sheet">
+  <div class="sheet-handle"></div>
+  <div id="dest-sheet-inner"></div>
+</div>
+
+<!-- TRAVEL STYLE SHEET -->
+<div class="overlay-backdrop" id="style-backdrop" onclick="styleSheet.close()"></div>
+<div class="bottom-sheet" id="style-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body">
+    <h3 style="font-size:var(--text-xl);font-weight:700;margin-bottom:var(--sp-2);">How do you travel?</h3>
+    <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--sp-6);line-height:1.6;">This feeds your Comfort axis. Change it anytime in My Taste.</p>
+    <div id="style-options"></div>
+    <button class="btn btn-primary btn-full" id="style-confirm-btn" style="margin-top:var(--sp-4);opacity:0.4;" disabled onclick="styleSheet.confirm()">Continue →</button>
+  </div>
+</div>
+
+<!-- APP ROOT -->
+<div id="app-root">
+
+  <!-- ══ LANDING ══ -->
+  <section id="screen-landing" class="screen" role="main" aria-label="Welcome to SONDER">
+    <div class="landing-content fade-in" style="position:relative;z-index:1;">
+
+      <div class="landing-eyebrow fade-up">
+        <div class="landing-eyebrow-dot"></div>
+        Travel that understands you
+      </div>
+
+      <h1 class="landing-hero g-brand fade-up delay-1">sonder</h1>
+
+      <p class="landing-tagline fade-up delay-2">
+        The realization that every stranger has a life<br/>
+        as vivid and complex as your own.<br/>
+        <em>Now imagine traveling that way.</em>
+      </p>
+
+      <div class="landing-ctas fade-up delay-3">
+        <button class="btn btn-primary btn-xl" id="landing-begin-btn" onclick="Router.goTo('screen-auth')">
+          ✦ Begin Your Journey
+        </button>
+        <button class="btn btn-ghost btn-lg" onclick="Router.goTo('screen-home')">
+          Explore first →
+        </button>
+      </div>
+
+      <div class="landing-pills fade-up delay-4">
+        <span class="landing-pill">🎭 Vibe-first discovery</span>
+        <span class="landing-pill">🧠 Taste Graph AI</span>
+        <span class="landing-pill">🗺️ 120+ ready itineraries</span>
+        <span class="landing-pill">🇮🇳 India + World</span>
+      </div>
+
+      <!-- Stats row -->
+      <div class="fade-up delay-5" style="display:flex;gap:var(--sp-8);justify-content:center;margin-top:var(--sp-8);margin-bottom:var(--sp-6);">
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;font-weight:800;background:var(--grad-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">256</div>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);">Destinations</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;font-weight:800;background:var(--grad-teal);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">27</div>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);">India picks</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem;font-weight:800;background:var(--grad-warm);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">229</div>
+          <div style="font-size:var(--text-xs);color:var(--text-muted);">Around the world</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="landing-scroll-hint" role="button" tabindex="0"
+         onclick="document.getElementById('landing-stories').scrollIntoView({behavior:'smooth'})">
+      <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+        <rect x="5" y="1" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="8" y1="14" x2="8" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="5" y1="17" x2="8" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="11" y1="17" x2="8" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      10 traveller stories
+    </div>
+
+    <!-- Traveller stories (rendered by ScreenControllers.landing) -->
+    <section id="landing-stories" class="landing-stories fade-up">
+      <div class="landing-stories-hd">
+        <div class="landing-stories-kicker">Real trips, found by feel</div>
+        <h2 class="landing-stories-title">Ten people. Ten places<br/>they’d never have booked.</h2>
+      </div>
+      <div id="landing-stories-list"></div>
+      <div style="text-align:center;margin-top:var(--sp-8);">
+        <button class="btn btn-primary btn-xl" onclick="Router.goTo('screen-auth')">✦ Find yours</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══ AUTH ══ -->
+  <section id="screen-auth" class="screen" role="main" aria-label="Sign in to SONDER">
+    <button class="auth-back" onclick="Router.back()" aria-label="Go back">← Back</button>
+    <div class="auth-content" style="position:relative;z-index:1;">
+
+      <!-- STEP: Sign in (Google + Email only — no phone/OTP) -->
+      <div class="auth-step active" id="auth-step-main">
+        <div class="landing-eyebrow" style="justify-content:center;margin-bottom:var(--sp-5);">
+          <div class="landing-eyebrow-dot"></div>Create your account
+        </div>
+        <h1 class="auth-title">Welcome<br/><span class="g-brand">to sonder.</span></h1>
+        <p class="auth-sub">No passwords, ever. We email you a secure sign-in link.</p>
+
+        <!-- Email sign-in -->
+        <div id="email-auth-block">
+          <!-- State 1: enter email -->
+          <div id="email-form-state">
+            <input class="input-field" id="auth-email" type="email" placeholder="you@email.com"
+              aria-label="Email address" autocomplete="email" style="margin-bottom:var(--sp-2);" />
+            <div class="input-error-msg" id="auth-email-error" role="alert"></div>
+            <button class="btn btn-primary btn-full" id="auth-email-btn" type="button">
+              Send magic link →
+            </button>
+            <p style="font-size:var(--text-xs);color:var(--text-dim);margin-top:var(--sp-2);text-align:center;">
+              The link may land in your spam folder.
+            </p>
+          </div>
+
+          <!-- State 2: link sent — check inbox -->
+          <div id="email-sent-state" style="display:none;text-align:center;">
+            <div style="font-size:2.4rem;line-height:1;margin-bottom:var(--sp-3);">✉️</div>
+            <p style="font-weight:700;font-size:var(--text-lg);margin-bottom:var(--sp-2);">Check your inbox</p>
+            <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.6;">
+              We sent a sign-in link to <strong id="sent-email-addr" style="color:var(--text-primary);"></strong>.
+              Click it on this device to continue.
+            </p>
+            <p style="font-size:var(--text-xs);color:var(--text-dim);margin-top:var(--sp-2);">
+              Don’t see it? Check your spam folder.
+            </p>
+            <div style="display:flex;gap:var(--sp-2);justify-content:center;margin-top:var(--sp-4);">
+              <button class="btn btn-ghost" id="email-resend-btn" type="button" style="flex:1;">Resend</button>
+              <button class="btn btn-ghost" id="email-change-btn" type="button" style="flex:1;">Use another email</button>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:var(--text-xs);color:var(--text-dim);margin-top:var(--sp-5);line-height:1.65;">
+          By continuing you agree to our Terms.
+        </p>
+        <div class="divider"></div>
+        <button class="btn btn-ghost btn-full" onclick="Router.goTo('screen-onboarding')">Continue as guest →</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ PROFILE SETUP — collected once, right after sign-in ══ -->
+  <section id="screen-profile" class="screen" role="main" aria-label="Tell us about you">
+    <div class="profile-map-host" aria-hidden="true">
+      <div class="profile-photo-bg">
+        <img class="ppb-img" src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&q=70" alt="" />
+        <img class="ppb-img" src="https://images.unsplash.com/photo-1493558103817-58b2924bce98?w=1200&q=70" alt="" />
+        <img class="ppb-img" src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=70" alt="" />
+        <img class="ppb-img" src="https://images.unsplash.com/photo-1530521954074-e9e23c81d586?w=1200&q=70" alt="" />
+        <img class="ppb-img" src="https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=1200&q=70" alt="" />
+      </div>
+      <svg id="profile-worldmap" class="wm-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="profile-map-fade"></div>
+      <div class="profile-map-clock" id="profile-map-clock"></div>
+    </div>
+
+    <div class="profile-content" style="position:relative;z-index:1;">
+      <div class="landing-eyebrow" style="justify-content:center;margin-bottom:var(--sp-4);">
+        <div class="landing-eyebrow-dot"></div>One last thing
+      </div>
+      <h1 class="auth-title" style="text-align:center;">A little about<br/><span class="g-brand">you.</span></h1>
+      <p class="auth-sub" style="text-align:center;">We'll remember this for next time — and use your name to personalize sonder.</p>
+
+      <div class="profile-tabs" id="profile-tabs" role="tablist" aria-label="Profile fields"></div>
+
+      <div class="profile-field-host" id="profile-field-host"></div>
+
+      <div style="display:flex;gap:var(--sp-3);margin-top:var(--sp-6);">
+        <button class="btn btn-primary" style="flex:1;" id="profile-save-btn">Save &amp; continue →</button>
+      </div>
+      <button class="btn btn-ghost btn-full" style="margin-top:var(--sp-3);" id="profile-skip-btn">Skip for now</button>
+    </div>
+  </section>
+
+  <!-- ══ ONBOARDING ══ -->
+  <section id="screen-onboarding" class="screen" role="main" aria-label="Choose your travel vibes">
+    <header class="ob-header">
+      <span class="ob-logo-text">sonder</span>
+      <div class="ob-header-right">
+        <div class="progress-dots" id="progress-dots"></div>
+        <span class="ob-skip-btn" onclick="skipConfirm.handleSkip()" role="button" tabindex="0"
+          aria-label="Skip vibe selection">Skip →</span>
+      </div>
+    </header>
+
+    <div class="ob-body">
+      <div class="ob-question fade-up">
+        <h2>What pulls you<br/><span class="g-brand">emotionally?</span></h2>
+        <p>Tap everything that makes you feel something. Pick at least 5.</p>
+      </div>
+      <div class="vibe-grid" id="vibe-grid" role="group" aria-label="Vibe cards"></div>
+    </div>
+
+    <div class="ob-vibe-bar-wrap" aria-hidden="true">
+      <div class="vibe-bar-track">
+        <div class="vibe-bar-fill" id="vibe-fill"></div>
+      </div>
+    </div>
+
+    <footer class="ob-footer">
+      <p class="sel-count-label">
+        <strong id="sel-count">0</strong> vibes
+        <span class="sel-nudge" id="sel-nudge"></span>
+      </p>
+      <button class="btn btn-primary" id="ob-next-btn" disabled onclick="styleSheet.open()" aria-live="polite">
+        Build my vibe →
+      </button>
+    </footer>
+  </section>
+
+  <!-- ══ VIBE PROCESSING ══ -->
+  <section id="screen-processing" class="screen" role="main" aria-label="Building your taste profile">
+    <div class="processing-content" style="position:relative;z-index:1;">
+      <div class="processing-orb fade-in">
+        <div class="orb-ring orb-ring-1"></div>
+        <div class="orb-ring orb-ring-2"></div>
+        <div class="orb-ring orb-ring-3"></div>
+        <div class="orb-core" style="background:radial-gradient(circle at 35% 35%,var(--violet),rgba(163,116,255,0.25));"></div>
+        <div class="orb-inner" style="background:radial-gradient(circle at 40% 40%,rgba(255,179,0,0.7),rgba(255,90,145,0.4));"></div>
+      </div>
+      <h2 class="processing-title fade-up">
+        Reading your<br/><span class="g-brand">aesthetic soul.</span>
+      </h2>
+      <p class="processing-sub fade-up delay-1">Building your Taste Graph…</p>
+      <div class="step-list fade-up delay-2">
+        <div class="step-item" id="step-1"><span class="step-icon">🎨</span><span class="step-text"><strong>Mapping aesthetic clusters</strong> from your vibe selections</span></div>
+        <div class="step-item" id="step-2"><span class="step-icon">🌡️</span><span class="step-text"><strong>Calibrating emotional axes</strong> — solitude vs. energy</span></div>
+        <div class="step-item" id="step-3"><span class="step-icon">🔮</span><span class="step-text"><strong>Generating your Taste Graph</strong> — your travel identity</span></div>
+        <div class="step-item" id="step-4"><span class="step-icon">✨</span><span class="step-text"><strong>Surfacing matched destinations</strong> across India &amp; the world</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ITINERARY PROCESSING ══ -->
+  <section id="screen-trip-proc" class="screen" role="main" aria-label="Crafting your itinerary">
+    <div class="processing-content" style="position:relative;z-index:1;">
+      <div class="processing-orb fade-in">
+        <div class="orb-ring orb-ring-1" style="border-color:rgba(0,229,200,0.7);"></div>
+        <div class="orb-ring orb-ring-2" style="border-color:rgba(56,216,255,0.35);"></div>
+        <div class="orb-ring orb-ring-3" style="border-color:rgba(163,116,255,0.2);"></div>
+        <div class="orb-core" style="background:radial-gradient(circle at 35% 35%,var(--teal),rgba(0,229,200,0.25));"></div>
+        <div class="orb-inner" style="background:radial-gradient(circle at 40% 40%,rgba(56,216,255,0.7),rgba(163,116,255,0.4));"></div>
+      </div>
+      <h2 class="processing-title fade-up">Crafting your<br/><span class="g-teal" id="trip-proc-name">itinerary…</span></h2>
+      <p class="processing-sub fade-up delay-1">Matched to your taste graph</p>
+      <div class="step-list fade-up delay-2">
+        <div class="step-item" id="tt-step-1"><span class="step-icon">🧭</span><span class="step-text"><strong>Reading your taste graph</strong></span></div>
+        <div class="step-item" id="tt-step-2"><span class="step-icon">📍</span><span class="step-text"><strong>Sequencing the best spots</strong> — logical, walkable days</span></div>
+        <div class="step-item" id="tt-step-3"><span class="step-icon">🍜</span><span class="step-text"><strong>Picking dishes you should not miss</strong></span></div>
+        <div class="step-item" id="tt-step-4"><span class="step-icon">📊</span><span class="step-text"><strong>Checking crowd &amp; timing</strong></span></div>
+        <div class="step-item" id="tt-step-5"><span class="step-icon">🗓️</span><span class="step-text"><strong>Laying out your day-by-day plan</strong></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HOME FEED ══ -->
+  <section id="screen-home" class="screen" role="main" aria-label="Discover destinations">
+
+    <!-- Top bar -->
+    <header class="home-topbar">
+      <span class="sonder-logo" style="font-size:1.3rem;">sonder</span>
+      <div class="home-topbar-actions">
+        <button class="icon-btn" aria-label="Filter destinations on the globe" onclick="Router.goTo('screen-globe')"
+          style="background:rgba(0,229,200,0.14);border-color:var(--border-teal);">🌍</button>
+        <button class="icon-btn" aria-label="Notifications" onclick="Toast.show('🔔 No new notifications')">🔔</button>
+        <button class="icon-btn" aria-label="My Taste Graph" onclick="Router.goTo('screen-taste')"
+          style="background:rgba(163,116,255,0.15);border-color:var(--border-violet);">👤</button>
+      </div>
+    </header>
+
+    <div class="home-body">
+
+      <!-- Greeting -->
+      <div class="greeting-wrap fade-up">
+        <div class="greeting-sup">Your vibe today</div>
+        <h1 class="greeting-main" id="greeting-main">
+          Good evening.<br/><span class="g-brand">Quiet chaos &amp; golden hour light.</span>
+        </h1>
+      </div>
+
+      <!-- Vibe chips -->
+      <div class="vibe-chips-row fade-up delay-1" role="group" aria-label="Filter by vibe">
+        <span class="chip vibe-chip amber"  data-filter="golden-hour" onclick="VibeFilterController.toggle(this,'golden-hour')" role="checkbox" aria-checked="false" tabindex="0">🌅 Golden hour</span>
+        <span class="chip vibe-chip teal"   data-filter="off-grid"    onclick="VibeFilterController.toggle(this,'off-grid')"    role="checkbox" aria-checked="false" tabindex="0">🌊 Off-grid</span>
+        <span class="chip vibe-chip violet" data-filter="neon-nights" onclick="VibeFilterController.toggle(this,'neon-nights')" role="checkbox" aria-checked="false" tabindex="0">🏙️ Neon nights</span>
+        <span class="chip vibe-chip rose"   data-filter="wabi-sabi"   onclick="VibeFilterController.toggle(this,'wabi-sabi')"   role="checkbox" aria-checked="false" tabindex="0">🌸 Wabi-sabi</span>
+        <span class="chip vibe-chip amber"  data-filter="alive"       onclick="VibeFilterController.toggle(this,'alive')"       role="checkbox" aria-checked="false" tabindex="0">🔥 Alive</span>
+        <span class="chip vibe-chip teal" onclick="Router.goTo('screen-globe')" role="button" tabindex="0" style="border-color:var(--border-teal);">🌍 Filter on globe →</span>
+      </div>
+
+      <!-- For You -->
+      <div class="feed-section fade-up delay-2">
+        <div class="section-hdr">
+          <span class="section-title">✦ For you</span>
+          <span class="section-more" role="button" tabindex="0" onclick="ScreenControllers.catalog.open('forYou')">See all →</span>
+        </div>
+        <div class="h-scroll" id="scroll-for-you" role="list" aria-label="Recommended for you"></div>
+      </div>
+
+      <!-- 🇮🇳 India — Hidden gems -->
+      <div class="feed-section fade-up delay-3">
+        <div class="section-hdr">
+          <span class="section-title">🇮🇳 India — Beyond the obvious</span>
+          <span class="section-more" role="button" tabindex="0" onclick="ScreenControllers.catalog.open('india')">See all →</span>
+        </div>
+        <div class="h-scroll" id="scroll-india" role="list" aria-label="India destinations"></div>
+      </div>
+
+      <!-- Surprise Me -->
+      <div class="feed-section fade-up delay-3">
+        <div class="section-hdr">
+          <span class="section-title">🔮 Surprise me</span>
+          <span class="section-more" onclick="Toast.show('🎲 Refreshed!')" role="button" tabindex="0">Refresh →</span>
+        </div>
+        <div class="surprise-card" id="surprise-card" role="button" tabindex="0" aria-label="Surprise destination">
+          <div id="surprise-info" style="position:absolute;inset:0;"></div>
+        </div>
+      </div>
+
+      <!-- Crowd Alert -->
+      <div class="feed-section fade-up delay-3">
+        <div class="section-hdr"><span class="section-title">⚠️ Crowd alert</span></div>
+        <div class="crowd-alert-card" role="alert">
+          <div class="crowd-alert-top">
+            <span style="font-size:1.5rem;" aria-hidden="true">😮‍💨</span>
+            <div>
+              <div style="font-size:var(--text-base);font-weight:600;">
+                Santorini is <span style="color:var(--rose);">completely overrun</span> right now
+              </div>
+              <div style="font-size:var(--text-xs);color:var(--text-muted);">Social velocity +420% · Crowd score 94 · July peak</div>
+            </div>
+          </div>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--sp-4);">
+            We found the same vibe — without the Instagram queue.
+          </p>
+          <div id="crowd-alt-inner"></div>
+        </div>
+      </div>
+
+      <!-- Unexplored Foreign -->
+      <div class="feed-section fade-up delay-4">
+        <div class="section-hdr">
+          <span class="section-title">🌍 Around the world</span>
+          <span class="section-more" role="button" tabindex="0" onclick="ScreenControllers.catalog.open('world')">See all →</span>
+        </div>
+        <div class="h-scroll" id="scroll-unexplored" role="list" aria-label="Unexplored foreign destinations"></div>
+      </div>
+
+      <!-- Trending -->
+      <div class="feed-section fade-up delay-4">
+        <div class="section-hdr">
+          <span class="section-title">🔥 Trending near your vibe</span>
+          <span class="section-more" role="button" tabindex="0" onclick="ScreenControllers.catalog.open('trending')">See all →</span>
+        </div>
+        <div class="h-scroll" id="scroll-trending" role="list" aria-label="Trending destinations"></div>
+      </div>
+
+    </div><!-- .home-body -->
+
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item active" onclick="Router.goTo('screen-home')" role="button" tabindex="0" aria-label="Discover">
+        <div class="nav-icon">✦</div><div class="nav-label">Discover</div>
+      </div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0" aria-label="My Taste">
+        <div class="nav-icon">🧭</div><div class="nav-label">My Taste</div>
+      </div>
+      <button class="nav-center-btn" onclick="DestinationSheet.openByKey(Taste.bestUnsaved())" aria-label="Surprise me with a destination">✦</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0" aria-label="Trips">
+        <div class="nav-icon">🗂️</div><div class="nav-label">Trips</div>
+      </div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0" aria-label="Saved">
+        <div class="nav-icon">💾</div><div class="nav-label">Saved</div>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ══ TASTE GRAPH ══ -->
+  <section id="screen-taste" class="screen" role="main" aria-label="Your Taste Graph">
+    <header class="taste-topbar">
+      <button class="back-btn" onclick="Router.back()" aria-label="Go back">← Back</button>
+      <span class="sonder-logo" style="font-size:1.1rem;" aria-hidden="true">sonder</span>
+      <div style="display:flex;align-items:center;gap:var(--sp-4);">
+        <span style="font-size:var(--text-xs);color:var(--text-muted);cursor:pointer;font-weight:600;"
+          onclick="Toast.show('🔗 Share link copied!')" role="button" tabindex="0">Share ↗</span>
+        <span style="font-size:var(--text-xs);color:var(--rose);cursor:pointer;font-weight:600;"
+          onclick="ScreenControllers.taste.confirmLogout()" role="button" tabindex="0">Log out</span>
+      </div>
+    </header>
+
+    <div class="taste-body">
+
+      <!-- Identity -->
+      <div class="taste-hero fade-up">
+        <div class="taste-sup">Your travel identity</div>
+        <h1 class="taste-identity-name">The <span class="g-brand" id="taste-archetype">Quiet Wanderer</span></h1>
+        <p class="taste-identity-sub">You seek beauty in decay. You find poetry in transition. You travel to feel, not to perform.</p>
+        <div class="taste-chips-row">
+          <span class="chip"><span class="chip-dot" style="background:var(--violet);"></span>Introvert traveler</span>
+          <span class="chip"><span class="chip-dot" style="background:var(--amber);"></span>Aesthetic chaser</span>
+          <span class="chip"><span class="chip-dot" style="background:var(--teal);"></span>Anti-tourist</span>
+        </div>
+      </div>
+
+      <!-- Constellation -->
+      <div class="fade-up delay-1" style="margin-bottom:var(--sp-8);">
+        <div class="section-hdr">
+          <span class="section-title">✦ Your Taste Map</span>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">Updates as you explore</span>
+        </div>
+        <div class="constellation-container">
+          <div class="constellation-bg"></div>
+          <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 380 380"
+            xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taste constellation map"></svg>
+        </div>
+      </div>
+
+      <!-- 6 Interactive Axes -->
+      <div class="fade-up delay-2" style="margin-bottom:var(--sp-8);">
+        <div class="section-hdr">
+          <span class="section-title">Drag to adjust your taste axes</span>
+          <span style="font-size:var(--text-xs);color:var(--teal);">Interactive</span>
+        </div>
+        <div class="axes-grid" id="axes-grid" role="group" aria-label="Taste axis sliders"></div>
+      </div>
+
+      <!-- Top Vibes -->
+      <div class="fade-up delay-3" style="margin-bottom:var(--sp-8);">
+        <div class="section-hdr"><span class="section-title">Your top vibes</span></div>
+        <div class="vibe-rows" id="vibe-rows"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Data Import -->
+      <div class="fade-up" style="margin-bottom:var(--sp-6);">
+        <div style="font-size:var(--text-md);font-weight:700;margin-bottom:var(--sp-1);">Deepen your Taste Graph</div>
+        <p style="font-size:var(--text-sm);color:var(--text-muted);margin-bottom:var(--sp-5);line-height:1.65;">
+          Import past travel to make SONDER even more accurate.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+          <div class="import-option connected">
+            <div class="import-icon" style="background:#4285F4;">🗺️</div>
+            <div class="import-info">
+              <div class="import-name">Google Maps Timeline</div>
+              <div class="import-detail">247 places · 14 countries · Connected</div>
+            </div>
+            <button class="import-btn import-btn-synced" aria-label="Synced">✓ Synced</button>
+          </div>
+          <div class="import-option" onclick="Toast.show('🔗 Connecting to Zomato…')">
+            <div class="import-icon" style="background:#E23744;">🍽️</div>
+            <div class="import-info">
+              <div class="import-name">Zomato History</div>
+              <div class="import-detail">3+ years of dining preferences</div>
+            </div>
+            <button class="import-btn import-btn-connect" aria-label="Connect Zomato">Connect</button>
+          </div>
+          <div class="import-option" onclick="Toast.show('🔗 Connecting to MakeMyTrip…')">
+            <div class="import-icon" style="background:#e31837;">✈️</div>
+            <div class="import-info">
+              <div class="import-name">MakeMyTrip / Booking.com</div>
+              <div class="import-detail">Accommodation style analysis</div>
+            </div>
+            <button class="import-btn import-btn-connect" aria-label="Connect">Connect</button>
+          </div>
+          <div class="import-option" onclick="Toast.show('🔗 Connecting to Airbnb…')">
+            <div class="import-icon" style="background:#FF5A5F;">🏡</div>
+            <div class="import-info">
+              <div class="import-name">Airbnb stays</div>
+              <div class="import-detail">Unique stays vs. standard</div>
+            </div>
+            <button class="import-btn import-btn-connect" aria-label="Connect Airbnb">Connect</button>
+          </div>
+          <div class="import-option" onclick="Toast.show('🔗 Connecting to Swiggy…')">
+            <div class="import-icon" style="background:#FC8019;">🛵</div>
+            <div class="import-info">
+              <div class="import-name">Swiggy Orders</div>
+              <div class="import-detail">Food adventurer score calibration</div>
+            </div>
+            <button class="import-btn import-btn-connect" aria-label="Connect Swiggy">Connect</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .taste-body -->
+
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item" onclick="Router.goTo('screen-home')" role="button" tabindex="0">
+        <div class="nav-icon">✦</div><div class="nav-label">Discover</div>
+      </div>
+      <div class="nav-item active" role="button" tabindex="0">
+        <div class="nav-icon">🧭</div><div class="nav-label">My Taste</div>
+      </div>
+      <button class="nav-center-btn" onclick="DestinationSheet.openByKey(Taste.bestUnsaved())" aria-label="Surprise me with a destination">✦</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0">
+        <div class="nav-icon">🗂️</div><div class="nav-label">Trips</div>
+      </div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0">
+        <div class="nav-icon">💾</div><div class="nav-label">Saved</div>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ══ TRIP ══ -->
+  <section id="screen-trip" class="screen" role="main" aria-label="Your itinerary">
+    <header class="trip-topbar">
+      <button class="back-btn" onclick="Router.goTo('screen-home')" aria-label="Back to discover">← Back</button>
+      <span style="font-size:var(--text-base);font-weight:600;color:var(--text-secondary);" id="trip-head-title">Your itinerary</span>
+      <span style="font-size:var(--text-xs);color:var(--teal);cursor:pointer;font-weight:600;"
+        onclick="ScreenControllers.trip.saveCurrent()" role="button" tabindex="0">Save ✦</span>
+    </header>
+
+    <div class="trip-body">
+
+      <!-- Destination hero + stats (rendered by JS) -->
+      <div id="trip-hero" class="fade-up"></div>
+
+      <!-- Archetype-aware summary -->
+      <div id="trip-summary" class="fade-up delay-1"></div>
+
+      <!-- 5 dishes to try -->
+      <div id="trip-dishes" class="fade-up delay-2"></div>
+
+      <!-- Itinerary -->
+      <div class="fade-up delay-3">
+        <div class="section-hdr">
+          <span class="section-title" id="trip-itin-title">✦ Your day-by-day</span>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">Logical &amp; walkable</span>
+        </div>
+        <p id="trip-itin-sub" style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--sp-4);">A real, do-able plan — sequenced around your taste.</p>
+        <div class="day-tabs" id="trip-day-tabs" role="tablist" aria-label="Day selector"></div>
+        <div class="timeline" id="trip-timeline" role="list" aria-label="Daily itinerary"></div>
+        <div style="margin-top:var(--sp-6);display:flex;gap:var(--sp-3);">
+          <button class="btn btn-primary" style="flex:1;" onclick="ScreenControllers.trip.saveCurrent()">
+            Save this trip ✦
+          </button>
+          <button class="btn btn-ghost" onclick="Toast.show('🔗 Share link copied!')">Share</button>
+        </div>
+      </div>
+
+    </div><!-- .trip-body -->
+
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item" onclick="Router.goTo('screen-home')" role="button" tabindex="0">
+        <div class="nav-icon">✦</div><div class="nav-label">Discover</div>
+      </div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0">
+        <div class="nav-icon">🧭</div><div class="nav-label">My Taste</div>
+      </div>
+      <button class="nav-center-btn" onclick="DestinationSheet.openByKey(Taste.bestUnsaved())" aria-label="Surprise me with a destination">✦</button>
+      <div class="nav-item active" role="button" tabindex="0">
+        <div class="nav-icon">🗂️</div><div class="nav-label">Trips</div>
+      </div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0">
+        <div class="nav-icon">💾</div><div class="nav-label">Saved</div>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ══ CATALOG (See all) ══ -->
+  <section id="screen-catalog" class="screen" role="main" aria-label="All destinations">
+    <header class="list-topbar">
+      <button class="list-back" onclick="Router.back()" aria-label="Go back">←</button>
+      <span class="list-title" id="catalog-title">All places</span>
+      <span class="list-count" id="catalog-count"></span>
+    </header>
+    <div class="list-body">
+      <div class="dest-grid" id="catalog-grid"></div>
+    </div>
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item active" onclick="Router.goTo('screen-home')" role="button" tabindex="0"><div class="nav-icon">✦</div><div class="nav-label">Discover</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
+      <button class="nav-center-btn" onclick="Router.goTo('screen-globe')" aria-label="Filter on the globe">🌍</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
+    </nav>
+  </section>
+
+  <!-- ══ SAVED ══ -->
+  <section id="screen-saved" class="screen" role="main" aria-label="Saved places">
+    <header class="list-topbar">
+      <button class="list-back" onclick="Router.back()" aria-label="Go back">←</button>
+      <span class="list-title">💾 Saved</span>
+      <span class="list-count" id="saved-count"></span>
+    </header>
+    <div class="list-body"><div id="saved-body-inner"></div></div>
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item" onclick="Router.goTo('screen-home')" role="button" tabindex="0"><div class="nav-icon">✦</div><div class="nav-label">Discover</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
+      <button class="nav-center-btn" onclick="Router.goTo('screen-globe')" aria-label="Filter on the globe">🌍</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
+      <div class="nav-item active" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
+    </nav>
+  </section>
+
+  <!-- ══ TRIPS ══ -->
+  <section id="screen-trips" class="screen" role="main" aria-label="Saved trips">
+    <header class="list-topbar">
+      <button class="list-back" onclick="Router.back()" aria-label="Go back">←</button>
+      <span class="list-title">🗂️ Your trips</span>
+      <span class="list-count" id="trips-count"></span>
+    </header>
+    <div class="list-body"><div id="trips-body-inner"></div></div>
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item" onclick="Router.goTo('screen-home')" role="button" tabindex="0"><div class="nav-icon">✦</div><div class="nav-label">Discover</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
+      <button class="nav-center-btn" onclick="Router.goTo('screen-globe')" aria-label="Filter on the globe">🌍</button>
+      <div class="nav-item active" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
+    </nav>
+  </section>
+
+  <!-- ══ GLOBE FILTER ══ -->
+  <section id="screen-globe" class="screen" role="main" aria-label="Filter destinations on a globe">
+    <header class="globe-topbar list-topbar">
+      <button class="list-back" onclick="Router.back()" aria-label="Go back">←</button>
+      <span class="list-title">🌍 Explore the globe</span>
+    </header>
+    <div class="globe-body">
+      <div class="globe-layout">
+        <div class="globe-intro">
+          <div class="globe-intro-title">Spin the world to your taste</div>
+          <div class="globe-intro-sub">Pick climate, footfall &amp; price — matching places glow green.</div>
+        </div>
+
+        <div class="globe-filters">
+          <div class="filter-group">
+            <div class="filter-group-label">Climate</div>
+            <div class="filter-chips">
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'climate','cold')">❄️ Cold</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'climate','mild')">🍃 Mild</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'climate','warm')">☀️ Warm</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'climate','hot')">🔥 Hot</span>
+            </div>
+          </div>
+          <div class="filter-group">
+            <div class="filter-group-label">Footfall</div>
+            <div class="filter-chips">
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'footfall','unexplored')">🌑 Unexplored</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'footfall','low')">🌒 Low</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'footfall','medium')">🌓 Medium</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'footfall','high')">🌔 High</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'footfall','extreme')">🌕 Extreme</span>
+            </div>
+          </div>
+          <div class="filter-group">
+            <div class="filter-group-label">Pricing</div>
+            <div class="filter-chips">
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'price','low')">💸 Low</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'price','mediocre')">💵 Mediocre</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'price','high')">💰 High</span>
+              <span class="fchip" onclick="ScreenControllers.globe.toggle(this,'price','crazy')">👑 Crazy Rich</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="globe-stage">
+          <svg id="globe-svg" aria-label="Rotating globe of destinations"></svg>
+        </div>
+        <div style="text-align:center;">
+          <span class="globe-spin-toggle" onclick="GlobeView.setSpinning(!GlobeView.isSpinning())">⏯ pause / resume spin</span>
+        </div>
+
+        <div class="globe-result-hd">
+          <span class="globe-result-title" id="globe-result-title"></span>
+          <span class="globe-clear" onclick="ScreenControllers.globe.clear()">Clear filters</span>
+        </div>
+        <div class="dest-grid" id="globe-grid"></div>
+      </div>
+    </div>
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item active" onclick="Router.goTo('screen-home')" role="button" tabindex="0"><div class="nav-icon">✦</div><div class="nav-label">Discover</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
+      <button class="nav-center-btn" onclick="DestinationSheet.openByKey(Taste.bestUnsaved())" aria-label="Surprise me">✦</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
+    </nav>
+  </section>
+
+</div><!-- #app-root -->
+
+<!-- ════ SCRIPTS ════ -->
+<!-- Supabase JS client (UMD global `supabase`). Loaded before app scripts. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<!-- defer: download in parallel, execute in order after HTML parse (non-blocking) -->
+<script defer src="js/supabase-config.js"></script>
+<script defer src="js/sync.js"></script>
+<script defer src="js/state.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/taste.js"></script>
+<!-- Imported worldwide destinations (552, from Kaggle CSV). Must load AFTER
+     data.js + taste.js — it merges into DATA.destinations and Taste's vectors. -->
+<script defer src="js/data-worldwide.js"></script>
+<script defer src="js/content.js"></script>
+<!-- Real Indian city destinations + itineraries built from India.csv landmark
+     data (Kaggle). Must load AFTER data.js, taste.js, content.js — it merges
+     into DATA.destinations, Taste's vectors, and Content's itineraries. -->
+<script defer src="js/data-india-cities.js"></script>
+<!-- Hand-authored real itineraries for the most-visited worldwide cities.
+     Must load AFTER content.js — it calls Content.addItineraries(). -->
+<script defer src="js/data-worldwide-itineraries.js"></script>
+<!-- Globe filter screen: geography lookup + the SVG renderer. Read DATA at
+     call-time, so they only need to load before the globe screen is opened. -->
+<script defer src="js/globe-geo.js"></script>
+<script defer src="js/globe.js"></script>
+<!-- Day/night world map (profile-setup screen background). Reads
+     COUNTRY_CENTROIDS from globe-geo.js, so must load after it. -->
+<script defer src="js/worldmap.js"></script>
+<script defer src="js/toast.js"></script>
+<script defer src="js/screens.js"></script>
+<script defer src="js/router.js"></script>
+
+<script>
+/* ── SKIP CONFIRM ── */
+const skipConfirm = {
+  handleSkip() {
+    const n = State.getSelectedVibesCount();
+    const box = document.getElementById('skip-box');
+    if (n === 0) {
+      box.innerHTML = `
+        <h3>Skip vibe selection?</h3>
+        <p>Without vibes, we'll use a generic profile. Your feed won't feel personal until you come back.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" onclick="skipConfirm.close()">Go back</button>
+          <button class="btn btn-primary" onclick="skipConfirm.close();Router.goTo('screen-processing');">Skip anyway</button>
+        </div>`;
+    } else if (n < 5) {
+      box.innerHTML = `
+        <h3>Almost there! 🎯</h3>
+        <p>You've picked <strong>${n}</strong> vibe${n>1?'s':''}. Just <strong>${5-n} more</strong> to unlock your profile.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-primary" onclick="skipConfirm.close()">Keep picking</button>
+          <button class="btn btn-ghost" onclick="skipConfirm.close();Router.goTo('screen-processing');">Skip anyway</button>
+        </div>`;
+    } else {
+      styleSheet.open(); return;
+    }
+    document.getElementById('skip-backdrop').classList.add('open');
+    document.getElementById('skip-dialog').classList.add('open');
+  },
+  close() {
+    document.getElementById('skip-backdrop').classList.remove('open');
+    document.getElementById('skip-dialog').classList.remove('open');
+  },
+};
+
+/* ── STYLE SHEET ── */
+const styleSheet = {
+  _selected: null,
+  open() {
+    this._renderOptions();
+    document.getElementById('style-backdrop').classList.add('open');
+    document.getElementById('style-sheet').classList.add('open');
+  },
+  close() {
+    document.getElementById('style-backdrop').classList.remove('open');
+    document.getElementById('style-sheet').classList.remove('open');
+  },
+  _renderOptions() {
+    const c = document.getElementById('style-options');
+    if (!c) return;
+    c.innerHTML = '';
+    DATA.travelStyles.forEach(style => {
+      const el = document.createElement('div');
+      el.className = 'style-option' + (this._selected === style.key ? ' active' : '');
+      el.setAttribute('role', 'radio');
+      el.setAttribute('aria-checked', this._selected === style.key ? 'true' : 'false');
+      el.setAttribute('tabindex', '0');
+      el.innerHTML = `
+        <div class="style-emoji">${style.emoji}</div>
+        <div class="style-info">
+          <div class="style-name">${style.name}</div>
+          <div class="style-desc">${style.desc}</div>
+        </div>
+        <div class="style-price">${style.price}</div>
+        <div class="style-radio"></div>`;
+      el.onclick = () => {
+        this._selected = style.key;
+        this._renderOptions();
+        const btn = document.getElementById('style-confirm-btn');
+        if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+        State.setTravelStyle(style.key);
+      };
+      c.appendChild(el);
+    });
+  },
+  confirm() {
+    if (!this._selected) return;
+    this.close();
+    Router.goTo('screen-processing');
+  },
+};
+
+/* ── IMAGE FALLBACK ──
+   'error' doesn't bubble, so listen in the capture phase. Any remote image
+   that fails to load gets a calm branded gradient instead of a broken icon. */
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && !t.classList.contains('img-failed')) {
+    t.classList.add('img-failed');
+    t.removeAttribute('src');   // stop the broken-image glyph
+  }
+}, true);
+
+/* ── BOOT ──
+   External app scripts are deferred, so wait for them (and the DOM) to be
+   ready. DOMContentLoaded fires after all deferred scripts have executed. */
+function bootSonder() {
+  if (typeof State === 'undefined' || typeof Router === 'undefined') return;
+  State.init();
+  Router.init();
+  // Router.init() shows the landing screen without firing its onEnter, so
+  // render the traveller stories for the initial view explicitly.
+  if (ScreenControllers.landing && ScreenControllers.landing.onEnter) {
+    ScreenControllers.landing.onEnter();
+  }
+  // Connect to Supabase if configured (otherwise a safe no-op).
+  if (typeof Sync !== 'undefined') Sync.init();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootSonder, { once: true });
+} else {
+  bootSonder();
+}
+</script>
+</body>
+</html>

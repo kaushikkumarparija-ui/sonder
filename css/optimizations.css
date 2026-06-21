@@ -1,0 +1,169 @@
+/* ══════════════════════════════════════════════
+   SONDER — Frontend Optimizations Layer
+   Accessibility · Performance · Robustness
+   Loaded last so it can refine the base layers.
+   ══════════════════════════════════════════════ */
+
+/* ── 1. KEYBOARD ACCESSIBILITY ──────────────────
+   The app is heavily interactive (chips, cards, nav items use role="button"
+   on <div>s). Give keyboard users a clear, on-brand focus ring — but only
+   when navigating by keyboard, never on mouse/touch (avoids ugly click rings). */
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+.btn:focus-visible,
+.dest-heart:focus-visible,
+.icon-btn:focus-visible {
+  outline-color: var(--teal);
+}
+/* Kill the default ring where we provide :focus-visible above */
+:focus:not(:focus-visible) { outline: none; }
+
+/* role="button" divs aren't focusable by default in all flows — ensure the
+   cursor + tap feedback reads as interactive. */
+[role="button"] { -webkit-tap-highlight-color: transparent; }
+
+
+/* ── 2. RENDERING PERFORMANCE ───────────────────
+   The home feed is long and full of off-screen horizontal scrollers, images
+   and gradients. content-visibility lets the browser skip layout+paint for
+   sections that aren't on screen yet — large first-paint + scroll win.
+   contain-intrinsic-size reserves space so the scrollbar doesn't jump. */
+.feed-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+/* Promote the elements that animate continuously to their own layer so they
+   don't repaint sibling content every frame. */
+.ambient-blob,
+.orb-ring,
+.orb-core,
+.orb-inner { will-change: transform, opacity; }
+
+/* Smooth GPU-friendly horizontal scrollers on touch devices. */
+.h-scroll {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.h-scroll > * { scroll-snap-align: start; }
+
+
+/* ── 3. IMAGE ROBUSTNESS ────────────────────────
+   Destination imagery is loaded from a remote CDN (Unsplash). If a request
+   fails (offline / rate-limited), show a calm branded gradient instead of a
+   broken-image icon. The .img-failed class is toggled by a global handler. */
+img.img-failed {
+  background: linear-gradient(135deg, var(--bg-raised), var(--bg-elevated));
+  position: relative;
+}
+img.img-failed::after {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: var(--violet);
+  opacity: 0.5;
+}
+/* Subtle fade-in as images decode — avoids a hard pop. */
+.dest-card-img,
+.video-thumb img,
+.timeline-card img { background: var(--bg-raised); }
+
+
+/* ── 4. REDUCED MOTION (a11y) ───────────────────
+   Respect the OS "reduce motion" setting. We keep functional transitions but
+   stop the infinite/ambient animations that can trigger vestibular discomfort
+   and waste battery (drifting blobs, pulsing orbs, bouncing hints). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.08s !important;
+    scroll-behavior: auto !important;
+  }
+  .ambient-layer { display: none; }            /* drop the drifting blobs */
+  .landing-scroll-hint { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+
+/* ── 5. INPUT ZOOM GUARD (mobile) ───────────────
+   iOS Safari zooms the viewport when focusing an input with font-size < 16px.
+   Our OTP digits and fields are styled smaller — pin them to 16px so the page
+   never jumps on focus. (Visual size is controlled by width/height, not font.) */
+@supports (-webkit-touch-callout: none) {
+  .input-field,
+  .otp-digit,
+  .phone-code,
+  input[type="tel"],
+  input[type="url"],
+  input[type="text"] { font-size: 16px; }
+}
+
+
+/* ── LIVE MATCH CHIP ────────────────────────────
+   The "% match" on each card is computed live by the taste engine
+   and updates the instant your taste vector moves. Give it a teal,
+   high-priority read so it's clearly the personalised signal. */
+.dest-match {
+  color: var(--teal);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+
+/* ── TRIP / ITINERARY SCREEN ────────────────────
+   Destination hero, the archetype-aware "why this fits you" card,
+   and the 5-dish grid. Shared by the trip screen and the detail sheet. */
+.trip-hero-media {
+  position: relative; width: 100%; height: 210px;
+  border-radius: var(--r-xl); overflow: hidden; margin-bottom: var(--sp-2);
+}
+.trip-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,10,28,0.92) 0%, rgba(10,10,28,0.35) 50%, transparent 80%);
+}
+.trip-hero-text { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-5); }
+.trip-hero-country {
+  font-size: var(--text-xs); color: rgba(244,244,255,0.8);
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: var(--sp-1);
+}
+.trip-hero-name { font-size: var(--text-2xl); font-weight: 800; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,0.7); }
+.trip-hero-tagline { font-size: var(--text-sm); color: rgba(244,244,255,0.85); margin-top: var(--sp-1); text-shadow: 0 1px 8px rgba(0,0,0,0.7); }
+
+.trip-summary-card {
+  background: linear-gradient(135deg, rgba(163,116,255,0.12), rgba(0,229,200,0.06));
+  border: 1.5px solid rgba(163,116,255,0.28);
+  border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0 var(--sp-5);
+}
+.trip-summary-label {
+  font-size: var(--text-xs); color: var(--violet); letter-spacing: 0.12em;
+  text-transform: uppercase; font-weight: 700; margin-bottom: var(--sp-2);
+}
+.trip-summary-text { font-size: var(--text-base); color: var(--text-primary); line-height: 1.65; }
+
+.dish-grid { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dish-row {
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: var(--bg-glass); border: 1.5px solid var(--border-subtle);
+  border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4);
+  transition: border-color var(--ease-fast);
+}
+.dish-row:hover { border-color: var(--border-light); }
+.dish-emoji { font-size: 1.4rem; flex-shrink: 0; }
+.dish-info { flex: 1; min-width: 0; }
+.dish-name { font-size: var(--text-base); font-weight: 600; }
+.dish-note { font-size: var(--text-xs); color: var(--text-muted); line-height: 1.4; }
+
+
+/* ── 6. PRINT / FALLBACK SAFETY ─────────────────
+   If fonts never arrive, the system stack in --font-body keeps text legible.
+   Nothing to do but document the intent — base layers already cascade. */
