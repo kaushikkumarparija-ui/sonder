@@ -477,9 +477,136 @@ const Content = (() => {
 
   function pick(arr, i) { return arr[i % arr.length]; }
 
+  // ── Generic itinerary fallback ──────────────────────────────────
+  // Most of the 256-destination catalogue has no hand-authored plan.
+  // Build a real 3-day/3-stop itinerary from each destination's own
+  // vibes/tagline/desc, reusing the same CAT/POOL system as the
+  // curated ones so the visuals match. Generated once per key, cached.
+  const GENERATED = {};
+
+  const KEYWORD_CAT = {
+    temple:'temple', monastery:'temple', spiritual:'temple', sacred:'temple', shrine:'temple', pilgrim:'temple',
+    ruins:'ruins', ancient:'ruins', fort:'ruins', palace:'ruins', historic:'ruins', empire:'ruins',
+    beach:'beach', coast:'beach', coastal:'beach', island:'beach', lagoon:'beach', tropical:'beach',
+    mountain:'mountain', altitude:'mountain', peak:'mountain', highland:'mountain', alpine:'mountain', summit:'mountain',
+    desert:'desert', dune:'desert', dunes:'desert', salt:'desert', arid:'desert',
+    snow:'snow', glacier:'snow', ice:'snow', winter:'snow', cold:'snow', fjord:'snow',
+    water:'water', lake:'water', river:'water', waterfall:'water', bay:'water', canal:'water',
+    market:'market', bazaar:'market', souk:'market', street:'market',
+    food:'food', cuisine:'food', culinary:'food', foodie:'food',
+    craft:'craft', weaving:'craft', pottery:'craft', artisan:'craft', handicraft:'craft',
+    culture:'culture', festival:'culture', dance:'culture', tribal:'culture', heritage:'culture', folklore:'culture',
+    village:'village', rural:'village', countryside:'village',
+    wellness:'wellness', yoga:'wellness', spa:'wellness', retreat:'wellness', hotspring:'wellness',
+    nature:'nature', forest:'nature', jungle:'nature', rainforest:'nature', wildlife:'nature', boulders:'nature', stark:'nature',
+    view:'view', viewpoint:'view', panorama:'view', vista:'view', overlook:'view',
+    city:'city', urban:'city', neon:'city', nightlife:'city', skyline:'city', metropolis:'city',
+    cafe:'cafe', coffee:'cafe',
+    sunrise:'sunrise', dawn:'sunrise', goldenhour:'sunrise',
+    adventure:'mountain', magic:'culture', ancient2:'ruins',
+  };
+
+  // 3 generic stop variants per category — `{name}`/`{country}` are
+  // filled in with the destination's own data at generation time.
+  const GENERIC_STOPS = {
+    temple:  [['🛕','A landmark temple or shrine','One of {name}\'s most visited sacred sites — best seen before the midday crowds.'],
+              ['🛕','A quieter place of worship','Away from the main sites, where locals come to pray rather than visit.'],
+              ['🛕','Evening ritual or prayers','If timing allows, catch an evening ceremony — often the most atmospheric hour.']],
+    ruins:   [['🏛️','Historic ruins or fort','The landmark that gives {name} its character — go early for the light and the quiet.'],
+              ['🏛️','Old town walk','Wander the oldest streets, where the architecture tells {name}\'s history.'],
+              ['🏛️','A lesser-known heritage site','Smaller, overlooked, and usually empty of tour groups.']],
+    beach:   [['🏖️','A signature beach or coastline','The stretch of coast {name} is known for — arrive early to claim a quiet spot.'],
+              ['🏖️','A quieter cove nearby','A short trip from the centre, with far fewer crowds.'],
+              ['🏖️','Sunset by the water','{name}\'s coastline turning gold — a fitting way to close the day.']],
+    mountain:[['🏔️','A mountain viewpoint or trail','Get above {name} for a sense of scale you can\'t get from the streets.'],
+              ['🏔️','High-altitude walk','A trail that locals actually use, not just tourists.'],
+              ['🏔️','Ridge or summit lookout','Worth the climb for the view back over {name}.']],
+    desert:  [['🏜️','Desert landscape','The stark, open terrain that makes {name} feel like nowhere else.'],
+              ['🏜️','Dunes at golden hour','Best walked right before sunset, when the sand turns amber.'],
+              ['🏜️','A local desert settlement','Communities that have adapted to {name}\'s terrain for generations.']],
+    snow:    [['❄️','A scenic cold-climate lookout','{name}\'s dramatic, weather-shaped landscape, best seen on a clear day.'],
+              ['❄️','Glacier or fjord viewpoint','Where the terrain around {name} feels genuinely untouched.'],
+              ['❄️','A frozen or wintry trail','Bundle up — this is {name} at its rawest.']],
+    water:   [['🌊','A lake, river, or waterfall','{name}\'s natural water feature, usually the centrepiece of a day here.'],
+              ['🌊','Boat ride or riverside walk','A slower way to see {name} from the water.'],
+              ['🌊','A swimming spot or river bend','Where locals actually go to cool off.']],
+    market:  [['🧺','A local bazaar or market','The best way to see how {name} actually lives day to day.'],
+              ['🧺','Street-side stalls','Smaller vendors, away from the main square.'],
+              ['🧺','An evening market crawl','{name}\'s markets come alive again after dark.']],
+    food:    [['🍜','Try the local specialty','You can\'t leave {name} without eating what it\'s known for.'],
+              ['🍜','A family-run eatery','Smaller, unranked places usually serve the best version of a dish.'],
+              ['🍜','A food-stall hop','Several small bites instead of one big meal.']],
+    craft:   [['🎨','A local craft workshop','Watch artisans in {name} make something by hand, the traditional way.'],
+              ['🎨','An artisan village or quarter','Where {name}\'s traditional crafts are still practiced.'],
+              ['🎨','A handicraft market','Take something home made by the people who made it.']],
+    culture: [['🎭','A cultural landmark or museum','The best single stop for understanding {name}\'s history and identity.'],
+              ['🎭','A local festival or performance','If timing allows — nothing beats catching one in person.'],
+              ['🎭','Old quarter wander','{name}\'s most characterful streets, best explored on foot.']],
+    village: [['🏡','A nearby village or hamlet','A short trip out of {name} into slower-paced, local life.'],
+              ['🏡','A rural homestay or farm visit','See how people outside the main town actually live.'],
+              ['🏡','Countryside drive','The landscape around {name} that most visitors skip.']],
+    wellness:[['🧘','A wellness or hot-spring stop','Slow the trip down for a few hours — {name} has the setting for it.'],
+              ['🧘','A spa or thermal bath','A local tradition worth experiencing, not just sightseeing.'],
+              ['🧘','A quiet retreat spot','Somewhere away from the main sights to just sit and be.']],
+    nature:  [['🌿','A natural landmark or trail','The landscape feature that makes {name} worth the trip.'],
+              ['🌿','A forest, park or reserve','Quieter, greener, and usually underrated by visitors.'],
+              ['🌿','Wildlife or birdwatching spot','Worth an early start if you want to see anything moving.']],
+    view:    [['👁️','The best viewpoint in town','The one photo everyone takes — and it\'s worth it.'],
+              ['👁️','A lesser-known overlook','Same skyline, none of the crowd.'],
+              ['👁️','Sunset lookout','{name} from above as the light changes.']],
+    city:    [['🏙️','A walk through the city centre','{name}\'s main streets and squares, best explored on foot.'],
+              ['🏙️','A neighbourhood away from the centre','Where the city feels more lived-in than touristed.'],
+              ['🏙️','Evening city lights','{name} after dark looks like a different place.']],
+    cafe:    [['☕','A local café','A good spot to sit, people-watch, and plan the rest of the day.'],
+              ['☕','Coffee or tea at the source','If {name} grows or roasts its own, this is where to try it.'],
+              ['☕','A quiet break midday','Every itinerary needs one slow hour.']],
+    sunrise: [['🌅','Sunrise at the best vantage point','Worth the early alarm — {name} at its most peaceful.'],
+              ['🌅','Early-morning walk before the crowds','The same streets, completely different at dawn.'],
+              ['🌅','Golden-hour photo stop','The light that makes {name} look the way it does in photos.']],
+  };
+
+  function _wordsOf(d) {
+    const text = [...(d.vibes || []), ...(d.filters || []), d.tagline || '', d.desc || ''].join(' ').toLowerCase();
+    return text.split(/[^a-z]+/).filter(Boolean);
+  }
+
+  // Pick 3–4 distinct categories for a destination from its own data,
+  // always including 'food' so every plan has at least one local-eats stop.
+  function _categoriesFor(d) {
+    const found = [];
+    for (const w of _wordsOf(d)) {
+      const cat = KEYWORD_CAT[w];
+      if (cat && !found.includes(cat)) found.push(cat);
+    }
+    if (!found.includes('food')) found.push('food');
+    while (found.length < 3) {
+      for (const fallback of ['culture', 'view', 'nature']) {
+        if (!found.includes(fallback)) { found.push(fallback); break; }
+      }
+      if (found.length < 3 && found.every(c => ['culture','view','nature','food'].includes(c))) break;
+    }
+    return found.slice(0, 5);
+  }
+
+  function _generate(key) {
+    const d = (typeof DATA !== 'undefined' && DATA.destinations[key]) || null;
+    if (!d) return null;
+    const cats = _categoriesFor(d);
+    const days = [0, 1, 2].map(di => [0, 1, 2].map(si => {
+      const cat = cats[(di * 3 + si) % cats.length];
+      const variant = pick(GENERIC_STOPS[cat] || GENERIC_STOPS.culture, di);
+      const [emoji, title, descTpl] = variant;
+      const desc = descTpl.replace(/\{name\}/g, d.name).replace(/\{country\}/g, d.country || '');
+      const time = pick(['9:00 AM', '1:00 PM', '5:00 PM'], si);
+      const cost = si === 1 ? (d.cost || 'Varies') : 'Free';
+      return s(time, emoji, title, desc, d.name, cost, cat);
+    }));
+    return days;
+  }
+
   return {
     has(key) { return !!ITIN[key]; },
-    days(key) { return (ITIN[key] || []).length; },
+    days(key) { return (ITIN[key] || GENERATED[key] || []).length; },
 
     // bulk-register pre-expanded itineraries for imported destinations
     // (see js/data-india-cities.js) — stops are already [t,e,ti,d,a,co,c] tuples.
@@ -494,8 +621,14 @@ const Content = (() => {
 
     // Full itinerary for a destination: days → stops, each stop expanded
     // with a resolved image, dot colour, tags and verified metadata.
+    // Falls back to a generated plan (built from the destination's own
+    // data) when nothing has been hand-authored for this key.
     itineraryFor(key) {
-      const days = ITIN[key];
+      let days = ITIN[key];
+      if (!days) {
+        if (!GENERATED[key]) GENERATED[key] = _generate(key);
+        days = GENERATED[key];
+      }
       if (!days) return null;
       return days.map((day, di) => day.map((st, si) => {
         const cat = CAT[st.c] || CAT.culture;
@@ -517,7 +650,8 @@ const Content = (() => {
     summary(key) {
       const arch = (typeof State !== 'undefined' && State.get('archetype')) || 'The Balanced Explorer';
       const lens = LENS[arch] || LENS['The Balanced Explorer'];
-      const pitch = PITCH[key] || '';
+      const d = (typeof DATA !== 'undefined' && DATA.destinations[key]) || null;
+      const pitch = PITCH[key] || (d && d.tagline) || '';
       let line = lens + pitch;
       if (typeof Taste !== 'undefined' && Taste.hasVector(key)) {
         line += ` It scores ${Taste.matchPct(key)}% against your taste graph right now.`;

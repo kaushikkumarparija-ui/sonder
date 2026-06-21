@@ -764,13 +764,14 @@ const ScreenControllers = {
     onEnter() {
       const key = State.getItineraryKey();
       const d = key && DATA.destinations[key];
-      if (!d || typeof Content === 'undefined' || !Content.has(key)) {
-        // No destination chosen (or no itinerary) — bail to home.
+      const itin = d && typeof Content !== 'undefined' ? Content.itineraryFor(key) : null;
+      if (!d || !itin) {
+        // No destination chosen at all — bail to home.
         Router.goTo('screen-home');
         return;
       }
       this._key  = key;
-      this._itin = Content.itineraryFor(key) || [];
+      this._itin = itin;
 
       this._renderHero(d, key);
       this._renderSummary(key);
@@ -1169,7 +1170,7 @@ const DestinationSheet = {
       : `<div class="dest-detail-hero" style="background:linear-gradient(135deg,${d.color1},${d.color2});">${d.emoji}</div>`;
 
     // Archetype-aware summary + 5 dishes (both from the Content engine).
-    const summaryHTML = (typeof Content !== 'undefined' && Content.has(key)) ? `
+    const summaryHTML = (typeof Content !== 'undefined') ? `
       <div class="trip-summary-card" style="margin-bottom:var(--sp-5);">
         <div class="trip-summary-label">Why this fits you</div>
         <p class="trip-summary-text">${Content.summary(key)}</p>
