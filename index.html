@@ -546,7 +546,7 @@
   <!-- ══ TRIP ══ -->
   <section id="screen-trip" class="screen" role="main" aria-label="Your itinerary">
     <header class="trip-topbar">
-      <button class="back-btn" onclick="Router.goTo('screen-home')" aria-label="Back to discover">← Back</button>
+      <button class="back-btn" onclick="Router.back()" aria-label="Go back">← Back</button>
       <span style="font-size:var(--text-base);font-weight:600;color:var(--text-secondary);" id="trip-head-title">Your itinerary</span>
       <span style="font-size:var(--text-xs);color:var(--teal);cursor:pointer;font-weight:600;"
         onclick="ScreenControllers.trip.saveCurrent()" role="button" tabindex="0">Save ✦</span>
