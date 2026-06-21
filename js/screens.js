@@ -83,52 +83,36 @@ const ScreenControllers = {
       return State.get('onboardingDone') ? 'screen-home' : 'screen-onboarding';
     },
 
-    // Real passwordless email auth: Supabase mails a one-time sign-in link.
-    // Clicking it returns the browser here with a session in the URL hash,
-    // which Sync.init()'s onAuthStateChange catches → _onSignedIn() routes in.
+    // Email is just a free-text identifier here — no verification link, no
+    // OTP. Typing an email and hitting Continue signs you straight in, so
+    // anyone can use the app regardless of which inbox Resend is allowed to
+    // deliver to.
     _bindEmail() {
-      const input    = document.getElementById('auth-email');
-      const btn      = document.getElementById('auth-email-btn');
-      const errEl    = document.getElementById('auth-email-error');
-      const formEl   = document.getElementById('email-form-state');
-      const sentEl   = document.getElementById('email-sent-state');
-      const addrEl   = document.getElementById('sent-email-addr');
-      const resendBtn = document.getElementById('email-resend-btn');
-      const changeBtn = document.getElementById('email-change-btn');
+      const input = document.getElementById('auth-email');
+      const btn   = document.getElementById('auth-email-btn');
+      const errEl = document.getElementById('auth-email-error');
       if (!input || !btn) return;
 
-      const send = async (email) => {
+      const proceed = async (email) => {
         errEl.classList.remove('show');
         const original = btn.innerHTML;
-        btn.innerHTML = '<span class="spinner spinner-dark"></span> Sending…';
+        btn.innerHTML = '<span class="spinner spinner-dark"></span> Continuing…';
         btn.disabled = true;
 
-        // No backend configured at all → fall back to a local guest session
-        // so the app is still usable offline.
-        if (typeof Sync === 'undefined' || !Sync.isConfigured()) {
-          State.setUser({ email });
-          Toast.show('✦ Welcome to SONDER!');
-          Router.goTo(this._nextScreen());
-          return;
+        // If Supabase is configured, sign in anonymously so saved data syncs
+        // to the cloud under this device's session; the email itself is
+        // stored as a plain profile field, not used for verification.
+        if (typeof Sync !== 'undefined' && Sync.isConfigured()) {
+          try {
+            await Sync.signInAnonymously();
+          } catch (e) {
+            console.warn('Anonymous sign-in failed, continuing offline.', e);
+          }
         }
 
-        try {
-          await Sync.signInWithEmail(email);
-          if (addrEl) addrEl.textContent = email;
-          if (formEl) formEl.style.display = 'none';
-          if (sentEl) sentEl.style.display = 'block';
-        } catch (e) {
-          // Built-in email is heavily rate-limited (a few sends/hour); a burst
-          // of attempts returns 429 / over_email_send_rate_limit. Anything else
-          // is usually a transient send failure on the provider.
-          const rateLimited = e && (e.status === 429 || e.code === 'over_email_send_rate_limit');
-          errEl.textContent = rateLimited
-            ? 'Too many requests just now — wait a minute, then try again.'
-            : 'Couldn’t send the link right now. Try again in a moment.';
-          errEl.classList.add('show');
-          btn.innerHTML = original;
-          btn.disabled = false;
-        }
+        State.setUser({ email });
+        Toast.show('✦ Welcome to SONDER!');
+        Router.goTo(this._nextScreen());
       };
 
       btn.onclick = () => {
@@ -138,19 +122,9 @@ const ScreenControllers = {
           errEl.classList.add('show');
           return;
         }
-        send(email);
+        proceed(email);
       };
       input.onkeydown = e => { if (e.key === 'Enter') btn.click(); };
-
-      if (resendBtn) resendBtn.onclick = () => { Toast.show('✉️ Link re-sent'); send(input.value.trim()); };
-      if (changeBtn) changeBtn.onclick = () => {
-        if (sentEl) sentEl.style.display = 'none';
-        if (formEl) formEl.style.display = 'block';
-        btn.innerHTML = 'Send magic link →';
-        btn.disabled = false;
-        input.value = '';
-        input.focus();
-      };
     },
   },
 

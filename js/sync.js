@@ -106,13 +106,14 @@ const Sync = (() => {
       }, 600);
     },
 
-    // ── Auth: email magic link (free, no SMS needed) ──
-    async signInWithEmail(email) {
+    // ── Auth: anonymous session (no email verification needed) ──
+    // The email the user types is stored as a plain profile field via
+    // State.setUser; this just opens a real Supabase session so saved data
+    // can sync to the cloud under that session's user id.
+    async signInAnonymously() {
       if (!_client) throw new Error('Supabase not configured');
-      const { error } = await _client.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname },
-      });
+      if (_userId) return; // already signed in this session
+      const { error } = await _client.auth.signInAnonymously();
       if (error) throw error;
     },
 
