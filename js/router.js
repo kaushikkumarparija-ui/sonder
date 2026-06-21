@@ -18,6 +18,7 @@ const Router = (() => {
     'screen-saved',
     'screen-trips',
     'screen-globe',
+    'screen-reel',
   ];
 
   // Transient screens you should never land back on when pressing "Back"

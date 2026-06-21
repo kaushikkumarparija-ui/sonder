@@ -20,6 +20,7 @@ const ScreenControllers = {
       'screen-saved':        this.saved,
       'screen-trips':        this.trips,
       'screen-globe':        this.globe,
+      'screen-reel':         this.reel,
     };
     const ctrl = map[screenId];
     if (ctrl && ctrl.onEnter) ctrl.onEnter.call(ctrl);
@@ -437,11 +438,16 @@ const ScreenControllers = {
       const el = document.getElementById('greeting-main');
       if (!el) return;
       const hour = new Date().getHours();
-      const time = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+      // Past 9pm we drop the "Good night" (which reads like a goodbye) for a
+      // warmer "Late evening" that still invites you to keep exploring.
+      const phrase = hour < 12 ? 'Good morning'
+                   : hour < 17 ? 'Good afternoon'
+                   : hour < 21 ? 'Good evening'
+                   : 'Late evening';
       const user = State.getUser();
       const profile = State.getProfile();
       const name = profile?.name?.split(' ')[0] || (user?.email ? user.email.split('@')[0] : null);
-      const greeting = name ? `Good ${time}, ${name}.` : `Good ${time}.`;
+      const greeting = name ? `${phrase}, ${name}.` : `${phrase}.`;
       // The tagline now reflects the user's live archetype — the home feed
       // and the taste graph speak the same language.
       const arch = State.get('archetype') || 'The Balanced Explorer';
@@ -862,6 +868,12 @@ const ScreenControllers = {
       Toast.show(`✦ ${d.name} saved to your trips`);
     },
 
+    // Export the on-screen itinerary as a branded, downloadable PDF.
+    downloadPDF() {
+      if (typeof ItineraryPDF === 'undefined') { Toast.show('⚠️ PDF export unavailable'); return; }
+      ItineraryPDF.download(this._key);
+    },
+
     _renderTimeline(dayIdx) {
       const c = document.getElementById('trip-timeline');
       if (!c) return;
@@ -917,6 +929,87 @@ const ScreenControllers = {
       el.classList.add('active'); el.setAttribute('aria-selected', 'true');
       State.setActiveDayIdx(idx);
       this._renderTimeline(idx);
+    },
+  },
+
+  // ════════════════════════
+  // REEL / LINK IMPORT — paste a reel or link, we spot the destination
+  // ════════════════════════
+  reel: {
+    _last: '',
+
+    onEnter() {
+      const input = document.getElementById('reel-input');
+      if (input && !this._last) input.value = '';
+      // Re-run if there's already text (e.g. returning from a result).
+      if (this._last) this.detect();
+      else this._renderEmpty();
+      setTimeout(() => input && input.focus(), 120);
+    },
+
+    _renderEmpty() {
+      const res = document.getElementById('reel-results');
+      const status = document.getElementById('reel-status');
+      if (status) status.textContent = '';
+      if (res) res.innerHTML = `
+        <div class="reel-hint">
+          <div class="reel-hint-emoji">🔗</div>
+          <p>Paste an Instagram / TikTok / YouTube link — or the reel's caption or location —
+          and SONDER will spot the place and match it to your taste.</p>
+          <div class="reel-examples">
+            <span class="chip" role="button" tabindex="0" onclick="ScreenControllers.reel.tryExample('Sunrise over Kyoto, Japan ⛩️ #travel #wanderlust')">Try: “Kyoto, Japan ⛩️”</span>
+            <span class="chip" role="button" tabindex="0" onclick="ScreenControllers.reel.tryExample('hidden gem in Hampi 🛕 boulders everywhere')">Try: “Hampi 🛕”</span>
+          </div>
+        </div>`;
+    },
+
+    tryExample(text) {
+      const input = document.getElementById('reel-input');
+      if (input) input.value = text;
+      this.detect();
+    },
+
+    clear() {
+      this._last = '';
+      const input = document.getElementById('reel-input');
+      if (input) { input.value = ''; input.focus(); }
+      this._renderEmpty();
+    },
+
+    detect() {
+      const input = document.getElementById('reel-input');
+      const res = document.getElementById('reel-results');
+      const status = document.getElementById('reel-status');
+      if (!input || !res) return;
+
+      const text = input.value.trim();
+      this._last = text;
+      if (!text) { this._renderEmpty(); return; }
+      if (typeof ReelExtract === 'undefined') { Toast.show('⚠️ Import unavailable'); return; }
+
+      const keys = ReelExtract.detect(text);
+
+      if (!keys.length) {
+        if (status) status.textContent = '';
+        res.innerHTML = `
+          <div class="reel-hint">
+            <div class="reel-hint-emoji">🧭</div>
+            <p>We couldn't spot a place we cover in that text. Reel links alone often hide the
+            location — try pasting the <strong>caption</strong> or the <strong>place name</strong> shown in the video.</p>
+          </div>`;
+        return;
+      }
+
+      if (status) status.textContent = `${keys.length} place${keys.length > 1 ? 's' : ''} found`;
+      res.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'dest-grid';
+      keys.forEach(key => {
+        const d = DATA.destinations[key];
+        if (d) grid.appendChild(ScreenControllers.home._makeDestCard(d, key));
+      });
+      res.appendChild(grid);
+      Toast.show(`✨ Found ${keys.length} match${keys.length > 1 ? 'es' : ''} in your link`);
     },
   },
 
@@ -1207,6 +1300,7 @@ const DestinationSheet = {
             ${isSaved ? '♥ Saved' : '♡ Save'}
           </button>
         </div>
+        <button class="btn btn-ghost btn-full" style="margin-top:var(--sp-3);" onclick="DestinationSheet.downloadPDF()">⬇ Download itinerary PDF</button>
       </div>`;
 
     backdrop.classList.add('open');
@@ -1239,6 +1333,13 @@ const DestinationSheet = {
     this.close();
     State.setItineraryKey(this._currentKey);
     Router.goTo('screen-trip-proc');
+  },
+
+  // Export this destination's itinerary straight to a PDF, no trip-build needed.
+  downloadPDF() {
+    if (!this._currentKey) return;
+    if (typeof ItineraryPDF === 'undefined') { Toast.show('⚠️ PDF export unavailable'); return; }
+    ItineraryPDF.download(this._currentKey);
   },
 };
 

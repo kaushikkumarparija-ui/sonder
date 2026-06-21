@@ -303,6 +303,8 @@
     <header class="home-topbar">
       <span class="sonder-logo" style="font-size:1.3rem;">sonder</span>
       <div class="home-topbar-actions">
+        <button class="icon-btn" aria-label="Import a destination from a reel or link" onclick="Router.goTo('screen-reel')"
+          style="background:rgba(255,90,145,0.15);border-color:var(--border-rose);">🔗</button>
         <button class="icon-btn" aria-label="Filter destinations on the globe" onclick="Router.goTo('screen-globe')"
           style="background:rgba(0,229,200,0.14);border-color:var(--border-teal);">🌍</button>
         <button class="icon-btn" aria-label="Notifications" onclick="Toast.show('🔔 No new notifications')">🔔</button>
@@ -548,8 +550,12 @@
     <header class="trip-topbar">
       <button class="back-btn" onclick="Router.back()" aria-label="Go back">← Back</button>
       <span style="font-size:var(--text-base);font-weight:600;color:var(--text-secondary);" id="trip-head-title">Your itinerary</span>
-      <span style="font-size:var(--text-xs);color:var(--teal);cursor:pointer;font-weight:600;"
-        onclick="ScreenControllers.trip.saveCurrent()" role="button" tabindex="0">Save ✦</span>
+      <span style="display:flex;gap:var(--sp-4);align-items:center;">
+        <span style="font-size:var(--text-xs);color:var(--text-secondary);cursor:pointer;font-weight:600;"
+          onclick="ScreenControllers.trip.downloadPDF()" role="button" tabindex="0" aria-label="Download itinerary as PDF">⬇ PDF</span>
+        <span style="font-size:var(--text-xs);color:var(--teal);cursor:pointer;font-weight:600;"
+          onclick="ScreenControllers.trip.saveCurrent()" role="button" tabindex="0">Save ✦</span>
+      </span>
     </header>
 
     <div class="trip-body">
@@ -576,6 +582,7 @@
           <button class="btn btn-primary" style="flex:1;" onclick="ScreenControllers.trip.saveCurrent()">
             Save this trip ✦
           </button>
+          <button class="btn btn-ghost" onclick="ScreenControllers.trip.downloadPDF()">⬇ PDF</button>
           <button class="btn btn-ghost" onclick="Toast.show('🔗 Share link copied!')">Share</button>
         </div>
       </div>
@@ -648,6 +655,38 @@
       <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
       <button class="nav-center-btn" onclick="Router.goTo('screen-globe')" aria-label="Filter on the globe">🌍</button>
       <div class="nav-item active" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
+    </nav>
+  </section>
+
+  <!-- ══ REEL / LINK IMPORT ══ -->
+  <section id="screen-reel" class="screen" role="main" aria-label="Import a destination from a reel or link">
+    <header class="list-topbar">
+      <button class="list-back" onclick="Router.back()" aria-label="Go back">←</button>
+      <span class="list-title">🔗 From a reel</span>
+      <span class="list-count" id="reel-status"></span>
+    </header>
+    <div class="list-body">
+      <div class="reel-intro">
+        <h2 class="reel-h">Saw it on a reel? <span class="g-brand">Bring it here.</span></h2>
+        <p class="reel-sub">Paste the link, caption, or place name from any Instagram, TikTok or YouTube video — we'll find it in SONDER and rank it by your taste.</p>
+      </div>
+      <div class="reel-inputwrap">
+        <textarea id="reel-input" class="reel-input" rows="3"
+          placeholder="Paste a reel link, caption, or place name…&#10;e.g. https://instagram.com/reel/…  ·  “3 days in Kyoto, Japan ⛩️”"
+          aria-label="Reel link or caption"></textarea>
+        <div class="reel-actions">
+          <button class="btn btn-primary" style="flex:1;" onclick="ScreenControllers.reel.detect()">✨ Find the destination</button>
+          <button class="btn btn-ghost" onclick="ScreenControllers.reel.clear()">Clear</button>
+        </div>
+      </div>
+      <div id="reel-results"></div>
+    </div>
+    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-item" onclick="Router.goTo('screen-home')" role="button" tabindex="0"><div class="nav-icon">✦</div><div class="nav-label">Discover</div></div>
+      <div class="nav-item" onclick="Router.goTo('screen-taste')" role="button" tabindex="0"><div class="nav-icon">🧭</div><div class="nav-label">My Taste</div></div>
+      <button class="nav-center-btn" onclick="Router.goTo('screen-globe')" aria-label="Filter on the globe">🌍</button>
+      <div class="nav-item" onclick="Router.goTo('screen-trips')" role="button" tabindex="0"><div class="nav-icon">🗂️</div><div class="nav-label">Trips</div></div>
       <div class="nav-item" onclick="Router.goTo('screen-saved')" role="button" tabindex="0"><div class="nav-icon">💾</div><div class="nav-label">Saved</div></div>
     </nav>
   </section>
@@ -749,6 +788,10 @@
 <!-- Day/night world map (profile-setup screen background). Reads
      COUNTRY_CENTROIDS from globe-geo.js, so must load after it. -->
 <script defer src="js/worldmap.js"></script>
+<!-- Reel/link → destination matcher + itinerary PDF export. Both read DATA /
+     Content at call-time, so they only need to load before screens.js wires them. -->
+<script defer src="js/reel-extract.js"></script>
+<script defer src="js/itinerary-pdf.js"></script>
 <script defer src="js/toast.js"></script>
 <script defer src="js/screens.js"></script>
 <script defer src="js/router.js"></script>
