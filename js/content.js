@@ -21,7 +21,7 @@ const Content = (() => {
      an appropriate location/food/landscape shot. Misses fall back to the
      branded gradient via the global img-error handler. */
   const POOL = {
-    sunrise: ['1573398052558-5e0c4c7c4ab5','1543332164-6e82f355badc'],
+    sunrise: ['1543332164-6e82f355badc'],
     nature:  ['1537996194471-e657df975ab4','1555400038-63f5ba517a47','1542273917363-3b1817f69a2d'],
     mountain:['1586348943529-beaae6c28db9','1501785888041-af3ef285b470','1469474968028-56623f02e42e'],
     view:    ['1519681393784-d120267933ba','1586348943529-beaae6c28db9','1470770841072-f978cf4d019e'],
